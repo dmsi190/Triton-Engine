@@ -16,9 +16,8 @@ namespace triton
         types::f32 depth = 1.0f;
     };
 
-    class SDepthState final
+    struct SDepthState final
     {
-    public:
         SDepthState() = default;
         SDepthState(types::boolean useDepthTest_, types::boolean useDepthWrite_)
             : useDepthTest(useDepthTest_), useDepthWrite(useDepthWrite_) {}
@@ -37,17 +36,15 @@ namespace triton
         INV_SRC_ALPHA
     };
 
-    class SBlendState final
+    struct SBlendState final
     {
-    public:
         types::usize factorCount = 0;
         EBlendFactor srcFactors[8] = { EBlendFactor::ZERO };
         EBlendFactor dstFactors[8] = { EBlendFactor::ZERO };
     };
 
-    class SViewport final
+    struct SViewport final
     {
-    public:
         cVector4 rect = cVector4(0.0f);
     };
 }
