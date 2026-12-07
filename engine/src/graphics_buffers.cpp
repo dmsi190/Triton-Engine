@@ -24,7 +24,7 @@ void triton::CGraphicsBuffers::Initialize(cContext* context)
     _rigid_vertex_buffer = CCreator::Create<XGPUBuffer>(
         _context,
         EGPUBufferType::Vertex,
-        0,
+        sizeof(SRigidVertexGPULayout),
         caps.staticVertexBufferSize,
         0
     );
@@ -32,7 +32,7 @@ void triton::CGraphicsBuffers::Initialize(cContext* context)
     _skinned_vertex_buffer = CCreator::Create<XGPUBuffer>(
         _context,
         EGPUBufferType::Vertex,
-        0,
+        sizeof(SSkinnedVertexGPULayout),
         caps.skinnedVertexBufferSize,
         0
     );
@@ -40,7 +40,7 @@ void triton::CGraphicsBuffers::Initialize(cContext* context)
     _rigid_index_buffer = CCreator::Create<XGPUBuffer>(
         _context,
         EGPUBufferType::Index,
-        0,
+        sizeof(u32),
         caps.staticIndexBufferSize,
         0
     );
@@ -48,7 +48,7 @@ void triton::CGraphicsBuffers::Initialize(cContext* context)
     _skinned_index_buffer = CCreator::Create<XGPUBuffer>(
         _context,
         EGPUBufferType::Index,
-        0,
+        sizeof(u32),
         caps.skinnedIndexBufferSize,
         0
     );
