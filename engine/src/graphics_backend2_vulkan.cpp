@@ -176,8 +176,7 @@ triton::SGPUTextureResource triton::BGraphicsBackend2Vulkan::CreateTexture(
 	ETextureFormat format,
 	dword usageMask,
 	ETextureDimension dimension,
-	const cVector3& size,
-	SGPUTextureResource* resultTexture // TODO: remove this argument completely and implement separate ERenderCommand::PipelineImageBarrier 
+	const cVector3& size
 )
 {
 	const VkFormat nativeFormat = TextureFormatToNative(format);
@@ -297,7 +296,7 @@ triton::SGPUTextureResource triton::BGraphicsBackend2Vulkan::CreateTexture(
 			Print("[Vulkan]: Error: failed to create sampler");
 	}
 
-	SGPUTextureResource resultTextureInstance = SGPUTextureResource(
+	SGPUTextureResource result_texture = SGPUTextureResource(
 		(qword)image,
 		(qword)imageView,
 		bCreateSampler == True ? (qword)sampler : 0,
@@ -309,33 +308,9 @@ triton::SGPUTextureResource triton::BGraphicsBackend2Vulkan::CreateTexture(
 		0
 	);
 
-	*resultTexture = resultTextureInstance;
+	InitializeTextureLayout(result_texture);
 
-	ERenderImageAspectBit aspect_mask = TextureFormatToAspect(resultTextureInstance.format);
-
-	{
-		ResetCommandBuffer(ERenderCommandBufferType::Staging, ERenderCommandBufferResetOption::Clear);
-		ResetCommandBuffer(ERenderCommandBufferType::Staging, ERenderCommandBufferResetOption::Begin);
-
-		ExecuteImageBarrier(
-			ERenderCommandBufferType::Staging,
-			resultTextureInstance,
-			ERenderPipelineStageBit::TopOfPipe,
-			(ERenderPipelineStageBit)((dword)ERenderPipelineStageBit::Pixel | (dword)ERenderPipelineStageBit::Compute),
-			ERenderResourceAccessBit::None,
-			ERenderResourceAccessBit::ShaderRead,
-			aspect_mask,
-			ERenderImageLayout::Undefined,
-			ERenderImageLayout::ShaderRead
-		);
-
-		ResetCommandBuffer(ERenderCommandBufferType::Staging, ERenderCommandBufferResetOption::End);
-		ResetFence(ERenderCommandBufferType::Staging);
-		SubmitCommands(ERenderCommandBufferType::Staging);
-		WaitForFence(ERenderCommandBufferType::Staging);
-	}
-
-	return resultTextureInstance;
+	return result_texture;
 }
 
 void triton::BGraphicsBackend2Vulkan::WriteTexture(
@@ -3862,4 +3837,27 @@ std::string triton::BGraphicsBackend2Vulkan::ShaderSourceInclude(
 )
 {
 	return includeStr + std::string("\n\n") + shaderSource;
+}
+
+void triton::BGraphicsBackend2Vulkan::InitializeTextureLayout(const SGPUTextureResource& texture)
+{
+	ERenderImageAspectBit aspect_mask = TextureFormatToAspect(texture.format);
+
+	ResetCommandBuffer(ERenderCommandBufferType::Staging, ERenderCommandBufferResetOption::Clear);
+	ResetCommandBuffer(ERenderCommandBufferType::Staging, ERenderCommandBufferResetOption::Begin);
+	ExecuteImageBarrier(
+		ERenderCommandBufferType::Staging,
+		texture,
+		ERenderPipelineStageBit::TopOfPipe,
+		(ERenderPipelineStageBit)((dword)ERenderPipelineStageBit::Pixel | (dword)ERenderPipelineStageBit::Compute),
+		ERenderResourceAccessBit::None,
+		ERenderResourceAccessBit::ShaderRead,
+		aspect_mask,
+		ERenderImageLayout::Undefined,
+		ERenderImageLayout::ShaderRead
+	);
+	ResetCommandBuffer(ERenderCommandBufferType::Staging, ERenderCommandBufferResetOption::End);
+	ResetFence(ERenderCommandBufferType::Staging);
+	SubmitCommands(ERenderCommandBufferType::Staging);
+	WaitForFence(ERenderCommandBufferType::Staging);
 }

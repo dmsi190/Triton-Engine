@@ -77,8 +77,7 @@ namespace triton
 			ETextureFormat format,
 			types::dword usageMask,
 			ETextureDimension dimension,
-			const cVector3& size,
-			SGPUTextureResource* resultTexture
+			const cVector3& size
 		) override final;
 
 		void WriteTexture(
@@ -334,5 +333,7 @@ namespace triton
 		VkImageLayout ImageLayoutToNative(ERenderImageLayout layout);
 
 		std::string ShaderSourceInclude(const std::string& shaderSource, const std::string& includeStr);
+
+		void InitializeTextureLayout(const SGPUTextureResource& texture);
 	};
 }

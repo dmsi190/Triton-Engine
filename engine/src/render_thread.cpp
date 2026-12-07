@@ -207,8 +207,7 @@ void triton::XRenderThread::ExecuteCommands(
 					(ETextureFormat)cmd._args._argB,
 					(dword)cmd._args._argC,
 					(ETextureDimension)cmd._args._argD,
-					*((const cVector3*)cmd._args._argE),
-					(SGPUTextureResource*)cmd._args._argF
+					*((const cVector3*)cmd._args._argE)
 				);
 				new (_sync->GetResultBuffer().data.mem) SGPUTextureResource(resultTexture);
 				break;

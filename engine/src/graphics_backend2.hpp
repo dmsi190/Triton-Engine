@@ -66,8 +66,7 @@ namespace triton
 			ETextureFormat format,
 			types::dword usageMask,
 			ETextureDimension dimension,
-			const cVector3& size,
-			SGPUTextureResource* resultTexture
+			const cVector3& size
 		) = 0;
 
 		virtual void WriteTexture(
