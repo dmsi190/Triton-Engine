@@ -236,16 +236,23 @@ void triton::XRenderThread::ExecuteCommands(
 			}
 			case ERenderCommand::CREATE_RENDER_TARGET:
 			{
-				usize attachmentCount = cmd._args._argA;
-				SGPUTextureResource* attachments = (SGPUTextureResource*)cmd._args._argB;
-				std::vector<SGPUTextureResource> attachmentsVec;
-				for (usize i = 0; i < attachmentCount; i++)
-					attachmentsVec.push_back(attachments[i]);
-				SGPURenderTargetResource resultRenderTarget = gfxBackend->CreateRenderTarget(
-					attachmentsVec,
+				const usize color_attachment_count = cmd._args._argA;
+
+				std::reference_wrapper<SGPUTextureResource>* color_attachments =
+					(std::reference_wrapper<SGPUTextureResource>*)cmd._args._argB;
+
+				std::vector<SGPUTextureResource> gpu_color_attachments;
+
+				for (usize i = 0; i < color_attachment_count; i++)
+					gpu_color_attachments.push_back(color_attachments[i]);
+
+				SGPURenderTargetResource result_render_target = gfxBackend->CreateRenderTarget(
+					gpu_color_attachments,
 					*((SGPUTextureResource*)cmd._args._argC)
 				);
-				new (_sync->GetResultBuffer().data.mem) SGPURenderTargetResource(resultRenderTarget);
+
+				new (_sync->GetResultBuffer().data.mem) SGPURenderTargetResource(result_render_target);
+
 				break;
 			}
 			case ERenderCommand::CREATE_SHADER:

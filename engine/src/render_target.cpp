@@ -21,18 +21,22 @@ triton::XRenderTarget::XRenderTarget(
 {
     CThreadGuard::AssertMain();
 
-    std::vector<std::reference_wrapper<SGPUTextureResource>> gpuColorAttachments;
+    std::vector<std::reference_wrapper<SGPUTextureResource>>* gpu_color_attachments =
+        new std::vector<std::reference_wrapper<SGPUTextureResource>>();
+
     for (usize i = 0; i < colorAttachments.size(); i++)
-        gpuColorAttachments.push_back(
+        gpu_color_attachments->push_back(
             (SGPUTextureResource&)colorAttachments[i]->GetGPUResource()
         );
 
-    const SGPUTextureResource& gpuDepthAttachment = depthAttachment->GetGPUResource();
+    const SGPUTextureResource& gpu_depth_attachment = depthAttachment->GetGPUResource();
 
     _gpuRenderTarget = CRenderCommandProxy::CreateRenderTarget(
-        gpuColorAttachments,
-        gpuDepthAttachment
+        *gpu_color_attachments,
+        gpu_depth_attachment
     );
+
+    delete gpu_color_attachments;
 }
 
 triton::XRenderTarget::~XRenderTarget()
