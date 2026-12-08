@@ -124,7 +124,7 @@ triton::SGPUBindingGroupResource triton::CRenderCommandProxy::CreateBindingGroup
 {
     _context->GetSubsystem<XEngine>()->GetRenderCommandRecorder()->PushCommand(SRenderCommand(
         ERenderCommand::CreateBindingGroup,
-        (cpuword)0,
+        (cpuword)index,
         (cpuword)&layout,
         (cpuword)&buffers_to_bind,
         (cpuword)&textures_to_bind
