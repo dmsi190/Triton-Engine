@@ -44,7 +44,7 @@ public:
             m3d
         );*/
 
-        SRigidVertexGPULayout triVerts[3];
+        /*SRigidVertexGPULayout triVerts[3];
         triVerts[0].position = cVector3(-1.0f, -1.0f, 0.0f);
         triVerts[1].position = cVector3(0.0f, 1.0f, 0.0f);
         triVerts[2].position = cVector3(1.0f, -1.0f, 0.0f);
@@ -59,7 +59,7 @@ public:
             3,
             (u8*)triInds,
             3
-        );
+        );*/
 
         /*XMaterial::THandle material = *materialPool->Create(
             std::nullopt,
@@ -110,8 +110,9 @@ public:
             _context,
             EVertexBufferFormat::Rigid,
             EModelFileType::Raw,
-            "C:/My/My_Projects_Programming/TritonEngine/runtime/data/models/lighthouse/lighthouse.fbx"
+            "C:/My/My_Projects_Programming/TritonEngine/runtime/data/models/cube/cube.fbx"
         );
+
         SGeometryView model1_geom = *gs->Store(
             model1->GetVertexFormat(),
             (u8*)model1->GetRigidVertices(),
@@ -131,12 +132,14 @@ public:
             model1->GetMaterial(),
             1024
         );
-        
+
         XWorldObject* model1_object = CCreator::Create<XWorldObject>(
             _context,
             render_group1,
-            cVector3(0.0f, -10.0f, 0.0f)
+            cVector3(0.0f, 0.0f, 0.0f)
         );
+
+        model1_object->SetMaterial(model1->GetMaterial());
 
         /*auto gameObject1Handle = *gameObjectPool->Create("MyObject1");
         XGameObject& gameObject1 = *gameObjectPool->Get(gameObject1Handle);

@@ -75,10 +75,10 @@ triton::SGPUBufferFrame triton::XGPUBuffer::AcquireFreeStagingFrame(usize count)
     if (!count)
         return {};
 
-    for (usize i = 0; i < _staging_element_count; ++i)
-    {
-        usize begin_index = i;
+    usize begin_index;
 
+    for (begin_index = 0; begin_index < _staging_element_count; ++begin_index)
+    {
         boolean is_free = True;
 
         usize check_count = 0;
@@ -97,26 +97,31 @@ triton::SGPUBufferFrame triton::XGPUBuffer::AcquireFreeStagingFrame(usize count)
                 break;
         }
 
-        if (is_free == True && check_count == count)
+        if (is_free == True)
         {
-            std::memset(&_occupancy_buffer[begin_index], 1, count);
+            if (check_count == count)
+            {
+                std::memset(&_occupancy_buffer[begin_index], 1, count);
 
-            SGPUBufferFrame frame;
-            frame.begin_index = begin_index;
-            frame.count = count;
+                SGPUBufferFrame frame;
+                frame.begin_index = begin_index;
+                frame.count = count;
 
-            return frame;
+                return frame;
+            }
+            else
+            {
+                break;
+            }
         }
     }
 
-    const usize old_staging_element_count = _staging_element_count;
+    ResizeBuffers(begin_index + count + _reserve_capacity);
 
-    ResizeBuffers(old_staging_element_count + count + _reserve_capacity);
-
-    std::memset(&_occupancy_buffer[old_staging_element_count], 1, count);
+    std::memset(&_occupancy_buffer[begin_index], 1, count);
 
     SGPUBufferFrame frame;
-    frame.begin_index = old_staging_element_count;
+    frame.begin_index = begin_index;
     frame.count = count;
 
     return frame;
@@ -205,6 +210,10 @@ void triton::XGPUBuffer::ResizeBuffers(usize new_size)
     else
         _occupancy_buffer = (u8*)std::realloc(_occupancy_buffer, new_occupancy_buffer_byte_size);
 
-    if (new_size > _staging_element_count)
-        std::memset(&_occupancy_buffer[prev_staging_element_count], 0, new_size - prev_staging_element_count);
+    if (_staging_element_count > prev_staging_element_count)
+        std::memset(
+            &_occupancy_buffer[prev_staging_element_count],
+            0,
+            _staging_element_count - prev_staging_element_count
+        );
 }

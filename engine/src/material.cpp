@@ -1,11 +1,14 @@
 // material.cpp
 
 #include <vector>
+#include <cstddef>
 #include "material.hpp"
 #include "render_binding_group_binding_struct.hpp"
 #include "shader_stage_bit_enum.hpp"
 #include "creator.hpp"
 #include "render_command_proxy.hpp"
+#include "graphics_buffers.hpp"
+#include "gpu_buffer.hpp"
 
 using namespace types;
 
@@ -92,8 +95,45 @@ triton::XMaterial::XMaterial(
 
     delete texturesToBind;
     delete buffersToBind;
+
+    _buffer_index = CGraphicsBuffers::GetMaterialBuffer()->AcquireFreeStagingIndex();
+
+    SetDiffuseColor(diffuseColor);
+    SetSpecularColor(specularColor);
+    SetShininess(shininess);
+}
+
+triton::XMaterial::~XMaterial()
+{
+    CGraphicsBuffers::GetMaterialBuffer()->ReleaseStagingIndex(_buffer_index);
+}
+
+void triton::XMaterial::SetDiffuseColor(const cVector4& diffuse_color)
+{
+    CGraphicsBuffers::GetMaterialBuffer()->WriteStaging(
+        _buffer_index,
+        offsetof(SMaterialGPULayout, diffuse_color),
+        &diffuse_color,
+        sizeof(cVector4)
+    );
+}
+
+void triton::XMaterial::SetSpecularColor(const cVector4& specular_color)
+{
+    CGraphicsBuffers::GetMaterialBuffer()->WriteStaging(
+        _buffer_index,
+        offsetof(SMaterialGPULayout, specular_color),
+        &specular_color,
+        sizeof(cVector4)
+    );
 }
 
 void triton::XMaterial::SetShininess(types::f32 shininess)
 {
+    CGraphicsBuffers::GetMaterialBuffer()->WriteStaging(
+        _buffer_index,
+        offsetof(SMaterialGPULayout, shininess),
+        &shininess,
+        sizeof(f32)
+    );
 }

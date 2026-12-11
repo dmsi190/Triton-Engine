@@ -7,7 +7,7 @@ namespace triton
     enum class ERenderInstanceMotionType
     {
         Unknown,
-        Static,
-        Dynamic
+        Static = 1,
+        Dynamic = 2
     };
 }

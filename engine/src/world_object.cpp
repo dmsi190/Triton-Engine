@@ -1,6 +1,8 @@
 // world_object.cpp
 
+#include <cstddef>
 #include "world_object.hpp"
+#include "graphics_buffers.hpp"
 
 using namespace types;
 
@@ -16,11 +18,35 @@ triton::XWorldObject::XWorldObject(
 
 	_motion_type = _render_group->GetMotionType();
 
+	XGPUBuffer* instance_buffer = nullptr;
+
+	if (_motion_type == ERenderInstanceMotionType::Static)
+		instance_buffer = CGraphicsBuffers::GetStaticInstanceBuffer();
+	else if (_motion_type == ERenderInstanceMotionType::Dynamic)
+		instance_buffer = CGraphicsBuffers::GetDynamicInstanceBuffer();
+
 	SetWorldPosition(world_position);
+}
+
+void triton::XWorldObject::SetMaterial(XMaterial* material)
+{
+	_material = material;
+
+	_render_instance->SetMaterialIndex(
+		_motion_type,
+		_material->GetBufferIndex()
+	);
 }
 
 void triton::XWorldObject::SetWorldPosition(const cVector3& world_position)
 {
+	_transform.SetPosition(world_position);
+	_transform.Transform();
+
+	_render_instance->SetWorldMatrix(
+		_motion_type,
+		_transform.GetWorld()
+	);
 }
 
 void triton::XWorldObject::PlayAnimation(types::usize index)

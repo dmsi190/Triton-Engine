@@ -388,6 +388,8 @@ void triton::XModelBackendAssimp::ParseIndexData(
     const std::vector<usize>& indexOffsets
 )
 {
+    u32* indices = (u32*)indexData.mem;
+
     usize globalIndicesIndex = 0;
 
     for (usize meshIndex = 0; meshIndex < scene->mNumMeshes; meshIndex++)
@@ -400,7 +402,7 @@ void triton::XModelBackendAssimp::ParseIndexData(
                 const aiFace& face = mesh->mFaces[faceIndex];
                 for (usize indicesIndex = 0; indicesIndex < face.mNumIndices; indicesIndex++)
                 {
-                    indexData.mem[globalIndicesIndex] = indexOffsets.at(meshIndex) + face.mIndices[indicesIndex];
+                    indices[globalIndicesIndex] = indexOffsets.at(meshIndex) + face.mIndices[indicesIndex];
                     globalIndicesIndex += 1;
                 }
             }

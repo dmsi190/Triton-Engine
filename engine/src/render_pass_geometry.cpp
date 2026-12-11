@@ -303,7 +303,6 @@ void triton::XRenderPassGeometry::Draw()
         (cpuword)&_gpuPipeline,
         (cpuword)&vertex_buffer->GetGPUResource(),
         (cpuword)&index_buffer->GetGPUResource(),
-        (cpuword)&_pushConstantArrays[mainThreadWriteIndex],
         (cpuword)&_gpuBindingGroupBuffersArrays[mainThreadWriteIndex]
     ));
 
@@ -317,11 +316,14 @@ void triton::XRenderPassGeometry::Draw()
 
         const SGeometryView& sharedGeometry = render_group->GetSharedGeometry();
 
+        _pushConstantArrays[mainThreadWriteIndex].instanceMotionType = (dword)render_group->GetMotionType();
+
         _context->GetSubsystem<XEngine>()->GetRenderCommandRecorder()->PushCommand(SRenderCommand(
             ERenderCommand::ExecuteRenderPass,
             (cpuword)1,
             (cpuword)&shared_material->GetBindingGroup(),
             (cpuword)&_gpuPipeline,
+            (cpuword)&_pushConstantArrays[mainThreadWriteIndex],
             (cpuword)render_group->GetMotionType(),
             (cpuword)sharedGeometry.vertex_count,
             (cpuword)sharedGeometry.draw_info.index_count,

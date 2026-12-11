@@ -317,13 +317,8 @@ void triton::XRenderThread::ExecuteCommands(
 					nullptr
 				);
 				gfxBackend->AddCommandToBuffer(
-					ENativeRenderCommand::PushConstants,
-					(const void*)cmd._args._argF,
-					(const void*)cmd._args._argC
-				);
-				gfxBackend->AddCommandToBuffer(
 					ENativeRenderCommand::BindDescriptorSets,
-					(const void*)cmd._args._argG,
+					(const void*)cmd._args._argF,
 					(const void*)cmd._args._argC
 				);
 				break;
@@ -337,17 +332,22 @@ void triton::XRenderThread::ExecuteCommands(
 					bindingGroupsVector.push_back(bindingGroups[i]);
 
 				SNativeCommandDrawInfo drawInfo = {};
-				drawInfo.instanceMotionType = (ERenderInstanceMotionType)cmd._args._argD;
-				drawInfo.vertexCount = cmd._args._argE;
-				drawInfo.indexCount = cmd._args._argF;
-				drawInfo.instanceCount = cmd._args._argG;
-				drawInfo.firstIndex = cmd._args._argH;
-				drawInfo.baseVertex = cmd._args._argI;
-				drawInfo.firstInstance = cmd._args._argJ;
+				drawInfo.instanceMotionType = (ERenderInstanceMotionType)cmd._args._argE;
+				drawInfo.vertexCount = cmd._args._argF;
+				drawInfo.indexCount = cmd._args._argG;
+				drawInfo.instanceCount = cmd._args._argH;
+				drawInfo.firstIndex = cmd._args._argI;
+				drawInfo.baseVertex = cmd._args._argJ;
+				drawInfo.firstInstance = cmd._args._argK;
 
 				gfxBackend->AddCommandToBuffer(
 					ENativeRenderCommand::BindDescriptorSets,
 					(const void*)&bindingGroupsVector,
+					(const void*)cmd._args._argC
+				);
+				gfxBackend->AddCommandToBuffer(
+					ENativeRenderCommand::PushConstants,
+					(const void*)cmd._args._argD,
 					(const void*)cmd._args._argC
 				);
 				gfxBackend->AddCommandToBuffer(

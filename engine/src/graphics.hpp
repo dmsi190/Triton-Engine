@@ -35,6 +35,8 @@ namespace triton
 
         ~XGraphics() override;
 
+        void FlushBuffers();
+
         void ExecutePasses();
         
         inline XCamera* GetCamera() const

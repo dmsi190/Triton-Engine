@@ -510,6 +510,12 @@ triton::XGraphics::~XGraphics()
     DestroyShaders();
 }
 
+void triton::XGraphics::FlushBuffers()
+{
+    CGraphicsBuffers::GetStaticInstanceBuffer()->Flush();
+    CGraphicsBuffers::GetMaterialBuffer()->Flush();
+}
+
 void triton::XGraphics::ExecutePasses()
 {
     // TODO: [Vulkan backend] This must be done using render command queue on main thread

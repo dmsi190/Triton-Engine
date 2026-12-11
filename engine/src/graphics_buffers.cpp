@@ -72,8 +72,8 @@ void triton::CGraphicsBuffers::Initialize(cContext* context)
     _material_buffer = CCreator::Create<XGPUBuffer>(
         _context,
         EGPUBufferType::Storage,
-        sizeof(XMaterial::TGPULayout),
-        caps.maxRenderMaterialCount * sizeof(XMaterial::TGPULayout),
+        sizeof(SMaterialGPULayout),
+        caps.maxRenderMaterialCount * sizeof(SMaterialGPULayout),
         2
     );
 

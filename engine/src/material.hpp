@@ -11,12 +11,20 @@
 
 namespace triton
 {
+    struct SMaterialGPULayout
+    {
+        cVector4 diffuse_color = cVector4(0.0f);
+        cVector4 specular_color = cVector4(0.0f);
+        types::f32 shininess = 0.0f;
+    };
+
     class XMaterial : public iObject
     {
         TRITON_OBJECT(XMaterial)
 
         SGPUBindingGroupLayoutResource  _gpuBindingGroupLayout = SGPUBindingGroupLayoutResource::Invalid();
         SGPUBindingGroupResource        _gpuBindingGroup = SGPUBindingGroupResource::Invalid();
+        types::usize                    _buffer_index;
         XTexture*                       _diffuseTexture;
         XTexture*                       _normalTexture;
         XTexture*                       _roughnessTexture;
@@ -38,11 +46,13 @@ namespace triton
             types::f32 shininess
         );
 
-        ~XMaterial() override = default;
+        ~XMaterial() override;
 
         inline const SGPUBindingGroupLayoutResource& GetBindingGroupLayout() const { return _gpuBindingGroupLayout; }
 
         inline const SGPUBindingGroupResource& GetBindingGroup() const { return _gpuBindingGroup; }
+
+        inline types::usize GetBufferIndex() const { return _buffer_index; }
 
         inline XTexture* GetDiffuseTexture() const { return _diffuseTexture; }
 
@@ -58,13 +68,10 @@ namespace triton
 
         inline types::f32 GetShininess() const { return _shininess; }
 
-        void SetShininess(types::f32 shininess);
+        void SetDiffuseColor(const cVector4& diffuse_color);
 
-        struct TGPULayout
-        {
-            cVector4 diffuseColor = cVector4(0.0f);
-            cVector4 specularColor = cVector4(0.0f);
-            types::f32 shininess = 0.0f;
-        };
+        void SetSpecularColor(const cVector4& specular_color);
+
+        void SetShininess(types::f32 shininess);
     };
 }

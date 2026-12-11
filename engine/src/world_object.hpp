@@ -34,6 +34,8 @@ namespace triton
 
 		~XWorldObject() override = default;
 
+		void SetMaterial(XMaterial* material);
+
 		void SetWorldPosition(const cVector3& world_position);
 
 		void PlayAnimation(types::usize index);
@@ -45,7 +47,7 @@ namespace triton
 
 		inline types::usize GetMaterialIndex() const
 		{
-			return 0;
+			return _material->GetBufferIndex();
 		}
 
 		inline const cMatrix4& GetWorldMatrix() const

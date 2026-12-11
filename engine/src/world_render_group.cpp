@@ -94,6 +94,8 @@ const triton::SRenderInstance* triton::XRenderGroup::AddInstance(XWorldObject* c
 		_tail = free_index;
 	}
 
+	_instance_count += 1;
+
 	return &_instances[free_index];
 }
 
@@ -166,4 +168,6 @@ void triton::XRenderGroup::RemoveInstance(SRenderInstance* instance)
 	_instances[index_to_free].next_node_index = -1;
 
 	instance->active = False;
+
+	_instance_count -= 1;
 }
