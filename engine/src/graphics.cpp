@@ -241,7 +241,7 @@ const triton::SGPUTextureResource& triton::XGraphics::CreateRenderTargets()
         _context,
         True,
         ETextureFormat::DepthStencil,
-        ETextureUsageBit::DepthStencilAttachment,
+        (ETextureUsageBit)((dword)ETextureUsageBit::Sampled | (dword)ETextureUsageBit::DepthStencilAttachment),
         ETextureDimension::Texture2D,
         cVector3(application_window_size.GetX(), application_window_size.GetY(), 1.0f),
         nullptr,
