@@ -13,24 +13,22 @@ namespace triton
 {
 	class cContext;
 
-	class cTime : public XSubsystem
+	class XTime : public XSubsystem
 	{
-		TRITON_OBJECT(cTime)
+		TRITON_OBJECT(XTime)
 
-		std::chrono::steady_clock::time_point _timepointLast;
-		types::f32 _deltaTime = 0.0f;
+		std::chrono::steady_clock::time_point _last_timepoint;
+		types::f32 _frame_time = 0.0f;
 
 	public:
-		explicit cTime(const SMemAlloc& mem_alloc, cContext* context);
+		explicit XTime(const SMemAlloc& mem_alloc, cContext* context);
 
-		~cTime() override = default;
+		~XTime() override = default;
 
 		void BeginFrame();
 
-		void Update();
-
 		void EndFrame();
 
-		inline types::f32 GetDeltaTime() const { return _deltaTime; }
+		inline types::f32 GetFrameTime() const { return _frame_time; }
 	};
 }

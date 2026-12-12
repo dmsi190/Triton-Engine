@@ -87,6 +87,8 @@ void triton::XEngine::Initialize()
 	_context->RegisterSubsystem(CCreator::Create<XGeometryStorage>(_context));
 
 	_context->RegisterSubsystem(CCreator::Create<XGraphics>(_context));
+
+	_context->RegisterSubsystem(CCreator::Create<XTime>(_context));
 }
 
 void triton::XEngine::Shutdown()
@@ -189,6 +191,10 @@ void triton::XEngine::MainThreadFunction()
 		{
 			ZoneScopedN("Main Job");
 
+			XTime* time = _context->GetSubsystem<XTime>();
+
+			time->BeginFrame();
+
 			_app->Update();
 
 			_context->GetSubsystem<XEngine>()->GetRenderCommandRecorder()->Clear();
@@ -196,6 +202,10 @@ void triton::XEngine::MainThreadFunction()
 			_context->GetSubsystem<XGraphics>()->FlushBuffers();
 
 			_context->GetSubsystem<XGraphics>()->ExecutePasses();
+
+			time->EndFrame();
+
+			Print("Frame time: " + std::to_string(time->GetFrameTime()) + " ns");
 		}
 		
 		{

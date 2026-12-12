@@ -4,21 +4,17 @@
 
 using namespace types;
 
-triton::cTime::cTime(const SMemAlloc& mem_alloc, cContext* context) : XSubsystem(mem_alloc, context) {}
+triton::XTime::XTime(const SMemAlloc& mem_alloc, cContext* context) : XSubsystem(mem_alloc, context) {}
 
-void triton::cTime::BeginFrame()
+void triton::XTime::BeginFrame()
 {
-	_timepointLast = std::chrono::steady_clock::now();;
+	_last_timepoint = std::chrono::steady_clock::now();
 }
 
-void triton::cTime::Update()
+void triton::XTime::EndFrame()
 {
-	const auto currentTime = std::chrono::steady_clock::now();;
-	std::chrono::duration<f32> elapsed = currentTime - _timepointLast;
-	_deltaTime = elapsed.count();
-	_timepointLast = currentTime;
-}
+	const auto current_timepoint = std::chrono::steady_clock::now();
+	const auto elapsed = current_timepoint - _last_timepoint;
 
-void triton::cTime::EndFrame()
-{
+	_frame_time = elapsed.count();
 }

@@ -39,7 +39,7 @@ void triton::XCamera::Update(
     types::f32 mouseSensitivity
 )
 {
-    const cTime* time = _context->GetSubsystem<cTime>();
+    const XTime* time = _context->GetSubsystem<XTime>();
 
     const f32 deltaTime = 1.0f; //time->GetDeltaTime();
     if (_eulerAngles.GetX() > CMath::DegreesToRadians(65.0f))
