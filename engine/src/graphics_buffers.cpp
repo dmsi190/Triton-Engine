@@ -101,45 +101,63 @@ void triton::CGraphicsBuffers::Initialize(cContext* context)
         5
     );
 
-    _main_indirect_draw_commands_buffer = CRenderCommandProxy::CreateBuffer(
+    _draw_commands_main_buffer = CCreator::Create<XGPUBuffer>(
+        _context,
         EGPUBufferType::Storage,
-        sizeof(u32) + caps.render_group_count * sizeof(SRenderIndirectDrawCommand)
+        sizeof(SRenderIndirectDrawCommand),
+        sizeof(u32) + caps.render_group_count * sizeof(SRenderIndirectDrawCommand),
+        6
     );
 
-    _shadow_indirect_draw_commands_buffer = CRenderCommandProxy::CreateBuffer(
+    _draw_commands_shadow_buffer = CCreator::Create<XGPUBuffer>(
+        _context,
         EGPUBufferType::Storage,
-        sizeof(u32) + caps.render_group_count * sizeof(SRenderIndirectDrawCommand)
+        sizeof(SRenderIndirectDrawCommand),
+        sizeof(u32) + caps.render_group_count * sizeof(SRenderIndirectDrawCommand),
+        7
     );
 
-    _main_command_render_group_indices_buffer = CRenderCommandProxy::CreateBuffer(
+    _render_groups_to_cull_main_buffer = CCreator::Create<XGPUBuffer>(
+        _context,
         EGPUBufferType::Storage,
-        caps.render_group_count * sizeof(u32)
+        sizeof(u32),
+        caps.render_group_count * sizeof(u32),
+        8
     );
 
-    _shadow_command_render_group_indices_buffer = CRenderCommandProxy::CreateBuffer(
+    _render_groups_to_cull_shadow_buffer = CCreator::Create<XGPUBuffer>(
+        _context,
         EGPUBufferType::Storage,
-        caps.render_group_count * sizeof(u32)
+        sizeof(u32),
+        caps.render_group_count * sizeof(u32),
+        9
     );
 
-    _visible_render_static_indices_buffer = CRenderCommandProxy::CreateBuffer(
+    _visible_static_instance_buffer = CCreator::Create<XGPUBuffer>(
+        _context,
         EGPUBufferType::Storage,
-        caps.maxRenderStaticInstanceCount * sizeof(u32)
+        sizeof(u32),
+        caps.maxRenderStaticInstanceCount * sizeof(u32),
+        10
     );
 
-    _visible_render_dynamic_indices_buffer = CRenderCommandProxy::CreateBuffer(
+    _visible_dynamic_instance_buffer = CCreator::Create<XGPUBuffer>(
+        _context,
         EGPUBufferType::Storage,
-        caps.maxRenderDynamicInstanceCount * sizeof(u32)
+        sizeof(u32),
+        caps.maxRenderDynamicInstanceCount * sizeof(u32),
+        11
     );
 }
 
 void triton::CGraphicsBuffers::Release()
 {
-    CRenderCommandProxy::DestroyBuffer(_visible_render_dynamic_indices_buffer);
-    CRenderCommandProxy::DestroyBuffer(_visible_render_static_indices_buffer);
-    CRenderCommandProxy::DestroyBuffer(_shadow_command_render_group_indices_buffer);
-    CRenderCommandProxy::DestroyBuffer(_main_command_render_group_indices_buffer);
-    CRenderCommandProxy::DestroyBuffer(_shadow_indirect_draw_commands_buffer);
-    CRenderCommandProxy::DestroyBuffer(_main_indirect_draw_commands_buffer);
+    CCreator::Destroy<XGPUBuffer>(_visible_dynamic_instance_buffer);
+    CCreator::Destroy<XGPUBuffer>(_visible_static_instance_buffer);
+    CCreator::Destroy<XGPUBuffer>(_render_groups_to_cull_shadow_buffer);
+    CCreator::Destroy<XGPUBuffer>(_render_groups_to_cull_main_buffer);
+    CCreator::Destroy<XGPUBuffer>(_draw_commands_main_buffer);
+    CCreator::Destroy<XGPUBuffer>(_draw_commands_shadow_buffer);
     CCreator::Destroy<XGPUBuffer>(_skinned_bone_buffer);
     CCreator::Destroy<XGPUBuffer>(_material_buffer);
     CCreator::Destroy<XGPUBuffer>(_dynamic_instance_buffer);

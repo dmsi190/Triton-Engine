@@ -86,13 +86,11 @@ triton::XRenderPassGeometry::XRenderPassGeometry(
     const SGPUBufferResource& instanceDynamicBuffer = CGraphicsBuffers::GetDynamicInstanceBuffer()->GetGPUResource();
     const SGPUBufferResource& materialBuffer = CGraphicsBuffers::GetMaterialBuffer()->GetGPUResource();
     const SGPUBufferResource& skinnedBoneBuffer = CGraphicsBuffers::GetSkinnedBoneBuffer()->GetGPUResource();
-    const SGPUBufferResource& main_command_render_group_indices_buffer = CGraphicsBuffers::GetMainCommandRenderGroupIndicesBuffer();
     
     bufferBindingGroupBufferBindings->push_back({ 0, ERenderBindingGroupBindingType::StorageBuffer, EShaderStageBit::Vertex, (SGPUResource*)&instanceStaticBuffer });
     bufferBindingGroupBufferBindings->push_back({ 1, ERenderBindingGroupBindingType::StorageBuffer, EShaderStageBit::Vertex, (SGPUResource*)&instanceDynamicBuffer });
     bufferBindingGroupBufferBindings->push_back({ 2, ERenderBindingGroupBindingType::StorageBuffer, EShaderStageBit::Vertex, (SGPUResource*)&materialBuffer });
     bufferBindingGroupBufferBindings->push_back({ 3, ERenderBindingGroupBindingType::StorageBuffer, EShaderStageBit::Vertex, (SGPUResource*)&skinnedBoneBuffer });
-    bufferBindingGroupBufferBindings->push_back({ 4, ERenderBindingGroupBindingType::StorageBuffer, EShaderStageBit::Vertex, (SGPUResource*)&main_command_render_group_indices_buffer });
 
     _gpuBindingGroupBuffersArrays[0].push_back(
         CRenderCommandProxy::CreateBindingGroup(

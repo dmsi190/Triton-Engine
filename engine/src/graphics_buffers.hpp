@@ -12,23 +12,23 @@ namespace triton
 
 	class CGraphicsBuffers final
 	{
-		inline static cContext*				_context;
-		inline static XGPUBuffer*			_rigid_vertex_buffer;
-		inline static XGPUBuffer*			_skinned_vertex_buffer;
-		inline static XGPUBuffer*			_rigid_index_buffer;
-		inline static XGPUBuffer*			_skinned_index_buffer;
-		inline static XGPUBuffer*			_static_instance_buffer;
-		inline static XGPUBuffer*			_dynamic_instance_buffer;
-		inline static XGPUBuffer*			_material_buffer;
-		inline static XGPUBuffer*			_skinned_bone_buffer;
-		inline static XGPUBuffer*			_camera_buffer;
-		inline static XGPUBuffer*			_render_group_buffer;
-		inline static SGPUBufferResource	_main_indirect_draw_commands_buffer = SGPUBufferResource::Invalid();
-		inline static SGPUBufferResource	_shadow_indirect_draw_commands_buffer = SGPUBufferResource::Invalid();
-		inline static SGPUBufferResource	_main_command_render_group_indices_buffer = SGPUBufferResource::Invalid();
-		inline static SGPUBufferResource	_shadow_command_render_group_indices_buffer = SGPUBufferResource::Invalid();
-		inline static SGPUBufferResource	_visible_render_static_indices_buffer = SGPUBufferResource::Invalid();
-		inline static SGPUBufferResource	_visible_render_dynamic_indices_buffer = SGPUBufferResource::Invalid();
+		inline static cContext*			_context;
+		inline static XGPUBuffer*		_rigid_vertex_buffer;
+		inline static XGPUBuffer*		_skinned_vertex_buffer;
+		inline static XGPUBuffer*		_rigid_index_buffer;
+		inline static XGPUBuffer*		_skinned_index_buffer;
+		inline static XGPUBuffer*		_static_instance_buffer;
+		inline static XGPUBuffer*		_dynamic_instance_buffer;
+		inline static XGPUBuffer*		_material_buffer;
+		inline static XGPUBuffer*		_skinned_bone_buffer;
+		inline static XGPUBuffer*		_camera_buffer;
+		inline static XGPUBuffer*		_render_group_buffer;
+		inline static XGPUBuffer*		_draw_commands_main_buffer;
+		inline static XGPUBuffer*		_draw_commands_shadow_buffer;
+		inline static XGPUBuffer*		_render_groups_to_cull_main_buffer;
+		inline static XGPUBuffer*		_render_groups_to_cull_shadow_buffer;
+		inline static XGPUBuffer*		_visible_static_instance_buffer;
+		inline static XGPUBuffer*		_visible_dynamic_instance_buffer;
 
 	public:
 		static void Initialize(cContext* context);
@@ -55,16 +55,16 @@ namespace triton
 
 		static XGPUBuffer* GetRenderGroupBuffer() { return _render_group_buffer; }
 
-		static const SGPUBufferResource& GetMainIndirectDrawCommandsBuffer() { return _main_indirect_draw_commands_buffer; }
+		static XGPUBuffer* GetDrawCommandsMainBuffer() { return _draw_commands_main_buffer; }
 
-		static const SGPUBufferResource& GetShadowIndirectDrawCommandsBuffer() { return _shadow_indirect_draw_commands_buffer; }
+		static XGPUBuffer* GetDrawCommandsShadowBuffer() { return _draw_commands_shadow_buffer; }
 
-		static const SGPUBufferResource& GetMainCommandRenderGroupIndicesBuffer() { return _main_command_render_group_indices_buffer; }
+		static XGPUBuffer* GetRenderGroupsToCullMainBuffer() { return _render_groups_to_cull_main_buffer; }
 
-		static const SGPUBufferResource& GetShadowCommandRenderGroupIndicesBuffer() { return _shadow_command_render_group_indices_buffer; }
+		static XGPUBuffer* GetRenderGroupsToCullShadowBuffer() { return _render_groups_to_cull_shadow_buffer; }
 
-		static const SGPUBufferResource& GetVisibleRenderStaticIndicesBuffer() { return _visible_render_static_indices_buffer; }
+		static XGPUBuffer* GetVisibleStaticInstanceBuffer() { return _visible_static_instance_buffer; }
 
-		static const SGPUBufferResource& GetVisibleRenderDynamicIndicesBuffer() { return _visible_render_dynamic_indices_buffer; }
+		static XGPUBuffer* GetVisibleDynamicInstanceBuffer() { return _visible_dynamic_instance_buffer; }
 	};
 }

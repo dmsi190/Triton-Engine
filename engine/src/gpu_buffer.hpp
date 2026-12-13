@@ -62,6 +62,8 @@ namespace triton
 
 		inline const SGPUBufferResource& GetGPUResource() const { return _gpu_buffer; }
 
+		inline types::usize GetSlot() const { return _slot; }
+
 	private:
 		void ResizeBuffers(types::usize new_size);
 	};
