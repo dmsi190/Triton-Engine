@@ -79,6 +79,7 @@ public:
                         )
                     );
 
+                    model_object->SetScale(cVector3(k_grid_step / 6));
                     model_object->SetMaterial(model1->GetMaterial());
                 }
             }

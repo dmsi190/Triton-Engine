@@ -38,6 +38,8 @@ namespace triton
 
 		void SetWorldPosition(const cVector3& world_position);
 
+		void SetScale(const cVector3& scale);
+
 		void PlayAnimation(types::usize index);
 
 		inline ERenderInstanceMotionType GetMotionType() const

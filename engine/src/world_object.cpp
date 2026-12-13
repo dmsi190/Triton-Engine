@@ -49,6 +49,17 @@ void triton::XWorldObject::SetWorldPosition(const cVector3& world_position)
 	);
 }
 
+void triton::XWorldObject::SetScale(const cVector3& scale)
+{
+	_transform.SetScale(scale);
+	_transform.Transform();
+
+	_render_instance->SetWorldMatrix(
+		_motion_type,
+		_transform.GetWorld()
+	);
+}
+
 void triton::XWorldObject::PlayAnimation(types::usize index)
 {
 	//XAnimation& animation = *_context->GetPool<CAnimationPool>()->Get(_animations[index]);
