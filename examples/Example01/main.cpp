@@ -33,79 +33,6 @@ public:
         XGeometryStorage* gs = _context->GetSubsystem<XGeometryStorage>();
         XGraphics* gfx = _context->GetSubsystem<XGraphics>();
 
-        //opaqueStaticRP.SetCamera(camh);
-        
-        /*m3d = *_context->GetSubsystem<XModel3DSubsystem>()->CreateModelFromAsset(
-            "C:/My/My_Projects_Programming/TritonEngine/tools/tasset/bin/Chort2.tasset"
-        );
-        HGameObject myObject1 = gos->CreateGameObject("MyObject1");
-        gos->SetRenderableStatic(
-            myObject1,
-            m3d
-        );*/
-
-        /*SRigidVertexGPULayout triVerts[3];
-        triVerts[0].position = cVector3(-1.0f, -1.0f, 0.0f);
-        triVerts[1].position = cVector3(0.0f, 1.0f, 0.0f);
-        triVerts[2].position = cVector3(1.0f, -1.0f, 0.0f);
-        triVerts[0].texcoord = cVector2(0.0f, 0.0f);
-        triVerts[1].texcoord = cVector2(0.0f, 1.0f);
-        triVerts[2].texcoord = cVector2(1.0f, 0.0f);
-        u32 triInds[3] = { 0, 1, 2 };
-
-        SGeometryView triGeom = *gs->Store(
-            EVertexBufferFormat::Rigid,
-            (u8*)triVerts,
-            3,
-            (u8*)triInds,
-            3
-        );*/
-
-        /*XMaterial::THandle material = *materialPool->Create(
-            std::nullopt,
-            std::nullopt,
-            std::nullopt,
-            std::nullopt,
-            cVector4(1.0f),
-            cVector4(1.0f),
-            0.0f
-        );*/
-       
-        //SVertex quadVerts[4];
-        //quadVerts[0].position = cVector3(-1.0f, -1.0f, 0.0f);
-        //quadVerts[1].position = cVector3(-1.0f, 1.0f, 0.0f);
-        //quadVerts[2].position = cVector3(1.0f, 1.0f, 0.0f);
-        //quadVerts[3].position = cVector3(1.0f, -1.0f, 0.0f);
-        //u32 quadInds[6] = { 0, 1, 2, 0, 2, 3 };
-
-        /*
-            auto model = models->Load(
-                "models/nathan/nathan_triton.fbx"
-            );
-
-            auto nathan = scene->CreateModel(model);
-
-            nathan.SetName("MyChort1");
-            nathan.SetTransform(...);
-
-            nathan.PlayAnimation("Idle");
-        */
-
-        /*
-            auto model = assetLoader->Load("models/nathan/nathan_triton.fbx");
-
-            auto nathan = gameObjectSubsystem->Create(model);
-            nathan->SetName("Nathan1");
-
-            ...
-            nathan->PlayAnimation("Idle");
-        */
-
-        //m3d = *_context->GetSubsystem<XModel3DSubsystem>()->CreateFromRaw(
-        //    "C:/My/My_Projects_Programming/TritonEngine/runtime/data/models/nathan/nathan_triton.fbx"
-        //);
-        //auto m3dd = *_context->GetSubsystem<XModel3DSubsystem>()->GetPool()->Get(m3d);
-
         XModel* model1 = CCreator::Create<XModel>(
             _context,
             EVertexBufferFormat::Rigid,
@@ -126,179 +53,37 @@ public:
 
         XRenderDomain* render_domain = geom_render_pass->GetRenderDomain();
 
+        const usize k_grid_size = 16;
+        const usize k_grid_step = 32;
+
         XRenderGroup* render_group1 = render_domain->CreateRenderGroup(
             ERenderInstanceMotionType::Static,
             model1_geom,
             model1->GetMaterial(),
-            1024
+            k_grid_size * k_grid_size * k_grid_size
         );
 
-        XWorldObject* model1_object = CCreator::Create<XWorldObject>(
-            _context,
-            render_group1,
-            cVector3(0.0f, 0.0f, 0.0f)
-        );
-
-        model1_object->SetMaterial(model1->GetMaterial());
-
-        /*auto gameObject1Handle = *gameObjectPool->Create("MyObject1");
-        XGameObject& gameObject1 = *gameObjectPool->Get(gameObject1Handle);
-        gameObject1.SetRenderable(
-            True,
-            instancePack1Handle
-        );
-        gameObject1.SetRotation(
-            cVector3(-90.0f, 0.0f, 0.0f)
-        );
-        auto gameObject2Handle = *gameObjectPool->Create("MyObject2");
-        XGameObject& gameObject2 = *gameObjectPool->Get(gameObject2Handle);
-        gameObject2.SetRenderable(
-            True,
-            instancePack2Handle
-        );
-        gameObject2.SetWorldPosition(
-            cVector3(0.0f, 128.0f, 0.0f)
-        );
-        gameObject2.SetRotation(
-            cVector3(-90.0f, 0.0f, 0.0f)
-        );*/
-
-        /*const usize cGridSize = 2;
-        const usize cGridStep = 256;
-        SGeometryView modelGeom = *gs->Create(
-            EVertexBufferFormat::Rigid_48,
-            (u8*)model.GetRigidVertices(),
-            model.GetVertexCount(),
-            (u8*)model.GetIndices(),
-            model.GetIndexCount()
-        );
-        XRenderInstancePack::THandle instancePack1Handle = *instancePackPool->Create(
-            ERenderInstanceMotionType::Static,
-            modelGeom,
-            model.GetMaterial(),
-            cGridSize * cGridSize * cGridSize
-        );
-        XTexture::THandle emptyTexHandle = XTexture::THandle();
-        auto material1 = *materialPool->Create(
-            emptyTexHandle,
-            emptyTexHandle,
-            emptyTexHandle,
-            emptyTexHandle,
-            cVector4(1.0f, 1.0f, 1.0f, 1.0f),
-            cVector4(1.0f, 1.0f, 1.0f, 1.0f),
-            1.0f
-        );
-        
-        //opaqueStaticRP.SetRenderInstancePacks({ instancePack1Handle });
-
-        XMaterial& modelMaterial = *_context->GetPool<CMaterialPool>()->Get(model.GetMaterial());
-        modelMaterial.SetShininess(512.0f);
-
-        for (s32 x = 0; x < cGridSize; x++)
+        for (s32 x = 0; x < k_grid_size; x++)
         {
-            for (s32 y = 0; y < cGridSize; y++)
+            for (s32 y = 0; y < k_grid_size; y++)
             {
-                for (s32 z = 0; z < cGridSize; z++)
+                for (s32 z = 0; z < k_grid_size; z++)
                 {
-                    auto gameObjectHandle = *gameObjectPool->Create("MyObject");
-                    XGameObject& gameObject = *gameObjectPool->Get(gameObjectHandle);
-                    gameObject.SetRenderable(
-                        True,
-                        instancePack1Handle
-                    );
-                    gameObject.SetMaterial(model.GetMaterial());
-                    gameObject.SetWorldPosition(
+                    XWorldObject* model_object = CCreator::Create<XWorldObject>(
+                        _context,
+                        render_group1,
                         cVector3(
-                            (x - s32(cGridSize / 2)) * (s32)cGridStep,
-                            (y - s32(cGridSize / 2)) * (s32)cGridStep,
-                            (z - s32(cGridSize / 2)) * (s32)cGridStep
+                            (x - s32(k_grid_size / 2)) * s32(k_grid_step),
+                            (y - s32(k_grid_size / 2)) * s32(k_grid_step),
+                            (z - s32(k_grid_size / 2)) * s32(k_grid_step)
                         )
                     );
-                    gameObject.SetRotation(cVector3(-90.0f, 0.0f, 0.0f));
+
+                    model_object->SetMaterial(model1->GetMaterial());
                 }
             }
         }
 
-        _context->GetSubsystem<CGraphics>()->SetShadingModel(EShadingModel::PBR);*/
-
-        //triGod1.worldPosition = cVector3(-1.0f, 0.0f, 0.0f);
-        //triGod1.worldRotation = cVector3(0.0f, 0.0f, 0.0f);
-        //triGod1.scale = cVector3(0.25f * 0.5f);
-        //sis.UpdateTransform(triRi1, _context->GetSubsystem<XGameObjectSubsystem>());
-
-        /*HGameObject quadObj1 = gos->CreateGameObject("MyQuad1");
-        SGameObjectData& quadGod1 = gos->Get(quadObj1);
-        god = &quadGod1;
-        HRenderInstance quadRi1 = gos->SetRenderable(
-            quadObj1,
-            ERenderInstanceMotionType::Dynamic,
-            EGraphicsBufferFormat::POSITION_TEXCOORD_NORMAL_TANGENT_VEC3_VEC2_VEC3_VEC4,
-            (u8*)&quadVerts[0],
-            sizeof(SVertex) * 4,
-            (u8*)&quadInds[0],
-            sizeof(u32) * 6
-        );
-        ri = quadRi1;
-        quadGod1.worldPosition = cVector3(1.0f, 0.0f, 0.0f);
-        quadGod1.worldRotation = cVector3(0.0f, 0.0f, 0.0f);
-        //quadGod1.scale = cVector3(0.5f * 0.5f);
-        dis.UpdateTransform(quadRi1, _context->GetSubsystem<XGameObjectSubsystem>());
-
-        HTexture t1 = ts->CreateTexture(
-            "C:/My/My_Projects_Programming/TritonEngine/runtime/data/models/brick.png",
-            cTexture::eFormat::RGBA8_SRGB_MIPS
-        );
-        HMaterial m1 = _context->GetSubsystem<XMaterialSubsystem>()->CreateMaterial(
-            cVector4(1.0f),
-            t1,
-            {},
-            {},
-            {}
-        );
-        HGameObject triObj2 = gos->CreateGameObject("MyTriangle2");
-        SGameObjectData& triGod2 = gos->Get(triObj2);
-        SRenderInstanceData& triRid1 =
-            _context->GetSubsystem<XBatchSubsystem>()->GetStaticInstanceStorage().Get(triRi1);
-        HRenderInstance triRi2 = gos->SetRenderable(
-            triObj2,
-            ERenderInstanceMotionType::Static,
-            EGraphicsBufferFormat::POSITION_TEXCOORD_NORMAL_TANGENT_VEC3_VEC2_VEC3_VEC4,
-            (u8*)&triVerts[0],
-            sizeof(SVertex) * 3,
-            (u8*)&triInds[0],
-            sizeof(u32) * 3,
-            triRid1.batch,
-            m1
-        );
-        triGod2.worldPosition = cVector3(3.0f, 0.0f, 0.0f);
-        triGod2.worldRotation = cVector3(0.0f, 0.0f, 0.0f);
-        //triGod2.scale = cVector3(0.75f * 0.5f);
-        sis.UpdateTransform(triRi2, _context->GetSubsystem<XGameObjectSubsystem>());*/
-
-        /*XTextureSubsystem* ts = _context->GetSubsystem<XTextureSubsystem>();
-        HTexture t1 = ts->CreateTexture("C:/My/My_Projects_Programming/TritonEngine/runtime/data/textures/dirt.png");
-        HTexture t2 = ts->CreateTexture("C:/My/My_Projects_Programming/TritonEngine/runtime/data/textures/brick.png");
-        HTexture t2n = ts->CreateTexture("C:/My/My_Projects_Programming/TritonEngine/runtime/data/textures/brick_normal.png");
-        
-        XMaterialSubsystem* ms = _context->GetSubsystem<XMaterialSubsystem>();
-        HMaterial m1 = ms->CreateMaterial(cVector4(1.0f), t1, t2n, {}, {});
-        HMaterial m2 = ms->CreateMaterial(cVector4(1.0f), t2, t2n, {}, {});
-
-        //gos->SetMaterial(go, m2);
-
-        
-
-
-
-
-
-        /*sChunkAllocatorDescriptor cad;
-        cad.chunkByteSize = 1024;
-        cad.hashTableSize = 4096;
-        cad.maxChunkCount = 65536;
-        da = new XDynamicArray<int>(_context, cad);
-        ha = new XHandleAllocator<SSlot, HSkinnedBone, XDynamicArray<SSkinnedBoneData>, SSkinnedBoneData>(_context);
-        ha->Initialize();*/
     }
 
     virtual void Update() override final
