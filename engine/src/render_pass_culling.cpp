@@ -34,39 +34,23 @@ triton::XRenderPassCulling::XRenderPassCulling(const SMemAlloc& mem_alloc, cCont
 
     bindings->push_back(
         SRenderBindingGroupBinding(
-            CGraphicsBuffers::GetDrawCommandsMainBuffer()->GetSlot(),
+            CGraphicsBuffers::GetDrawCommandMainBuffer()->GetSlot(),
             ERenderBindingGroupBindingType::StorageBuffer,
             EShaderStageBit::Compute,
-            (SGPUResource*)&CGraphicsBuffers::GetDrawCommandsMainBuffer()->GetGPUResource()
+            (SGPUResource*)&CGraphicsBuffers::GetDrawCommandMainBuffer()->GetGPUResource()
         )
     );
     bindings->push_back(
         SRenderBindingGroupBinding(
-            CGraphicsBuffers::GetDrawCommandsShadowBuffer()->GetSlot(),
+            CGraphicsBuffers::GetDrawCommandShadowBuffer()->GetSlot(),
             ERenderBindingGroupBindingType::StorageBuffer,
             EShaderStageBit::Compute,
-            (SGPUResource*)&CGraphicsBuffers::GetDrawCommandsShadowBuffer()->GetGPUResource()
+            (SGPUResource*)&CGraphicsBuffers::GetDrawCommandShadowBuffer()->GetGPUResource()
         )
     );
     bindings->push_back(
         SRenderBindingGroupBinding(
-            CGraphicsBuffers::GetRenderGroupsToCullMainBuffer()->GetSlot(),
-            ERenderBindingGroupBindingType::StorageBuffer,
-            EShaderStageBit::Compute,
-            (SGPUResource*)&CGraphicsBuffers::GetRenderGroupsToCullMainBuffer()->GetGPUResource()
-        )
-    );
-    bindings->push_back(
-        SRenderBindingGroupBinding(
-            CGraphicsBuffers::GetRenderGroupsToCullShadowBuffer()->GetSlot(),
-            ERenderBindingGroupBindingType::StorageBuffer,
-            EShaderStageBit::Compute,
-            (SGPUResource*)&CGraphicsBuffers::GetRenderGroupsToCullShadowBuffer()->GetGPUResource()
-        )
-    );
-    bindings->push_back(
-        SRenderBindingGroupBinding(
-            CGraphicsBuffers::GetVisibleStaticInstanceBuffer()->GetSlot(),
+            CGraphicsBuffers::GetRenderGroupToCullMainBuffer()->GetSlot(),
             ERenderBindingGroupBindingType::StorageBuffer,
             EShaderStageBit::Compute,
             (SGPUResource*)&CGraphicsBuffers::GetVisibleStaticInstanceBuffer()->GetGPUResource()
@@ -74,10 +58,26 @@ triton::XRenderPassCulling::XRenderPassCulling(const SMemAlloc& mem_alloc, cCont
     );
     bindings->push_back(
         SRenderBindingGroupBinding(
-            CGraphicsBuffers::GetVisibleDynamicInstanceBuffer()->GetSlot(),
+            CGraphicsBuffers::GetRenderGroupToCullShadowBuffer()->GetSlot(),
             ERenderBindingGroupBindingType::StorageBuffer,
             EShaderStageBit::Compute,
             (SGPUResource*)&CGraphicsBuffers::GetVisibleDynamicInstanceBuffer()->GetGPUResource()
+        )
+    );
+    bindings->push_back(
+        SRenderBindingGroupBinding(
+            CGraphicsBuffers::GetVisibleStaticInstanceBuffer()->GetSlot(),
+            ERenderBindingGroupBindingType::StorageBuffer,
+            EShaderStageBit::Compute,
+            (SGPUResource*)&CGraphicsBuffers::GetRenderGroupToCullMainBuffer()->GetGPUResource()
+        )
+    );
+    bindings->push_back(
+        SRenderBindingGroupBinding(
+            CGraphicsBuffers::GetVisibleDynamicInstanceBuffer()->GetSlot(),
+            ERenderBindingGroupBindingType::StorageBuffer,
+            EShaderStageBit::Compute,
+            (SGPUResource*)&CGraphicsBuffers::GetRenderGroupToCullShadowBuffer()->GetGPUResource()
         )
     );
     bindings->push_back(

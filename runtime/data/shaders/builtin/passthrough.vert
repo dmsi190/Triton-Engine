@@ -43,25 +43,20 @@ layout(push_constant, std430) uniform PushConstants
     float time;
 } pushConstants;
 
-layout(set = 0, binding = 0, std430) readonly buffer StaticInstanceBuffer
-{
-    Instance instances[];
-} staticInstanceBuffer;
-
-layout(set = 0, binding = 1, std430) readonly buffer DynamicInstanceBuffer
-{
-    Instance instances[];
-} dynamicInstanceBuffer;
-
-layout(set = 0, binding = 2, std430) readonly buffer MaterialBuffer
+layout(set = 0, binding = 0, std430) readonly buffer MaterialBuffer
 {
     Material materials[];
 } materialBuffer;
 
-layout(set = 0, binding = 3, std430) writeonly buffer MainCommandRenderGroupIndicesBuffer
+layout(set = 0, binding = 10, std430) readonly buffer StaticInstanceBuffer
 {
-    uint indices[];
-} main_command_render_group_indices;
+    Instance instances[];
+} staticInstanceBuffer;
+
+layout(set = 0, binding = 11, std430) readonly buffer DynamicInstanceBuffer
+{
+    Instance instances[];
+} dynamicInstanceBuffer;
 
 void main()
 {

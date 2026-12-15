@@ -23,10 +23,10 @@ namespace triton
 		inline static XGPUBuffer*		_skinned_bone_buffer;
 		inline static XGPUBuffer*		_camera_buffer;
 		inline static XGPUBuffer*		_render_group_buffer;
-		inline static XGPUBuffer*		_draw_commands_main_buffer;
-		inline static XGPUBuffer*		_draw_commands_shadow_buffer;
-		inline static XGPUBuffer*		_render_groups_to_cull_main_buffer;
-		inline static XGPUBuffer*		_render_groups_to_cull_shadow_buffer;
+		inline static XGPUBuffer*		_draw_command_main_buffer;
+		inline static XGPUBuffer*		_draw_command_shadow_buffer;
+		inline static XGPUBuffer*		_render_group_to_cull_main_buffer;
+		inline static XGPUBuffer*		_render_group_to_cull_shadow_buffer;
 		inline static XGPUBuffer*		_visible_static_instance_buffer;
 		inline static XGPUBuffer*		_visible_dynamic_instance_buffer;
 
@@ -55,13 +55,13 @@ namespace triton
 
 		static XGPUBuffer* GetRenderGroupBuffer() { return _render_group_buffer; }
 
-		static XGPUBuffer* GetDrawCommandsMainBuffer() { return _draw_commands_main_buffer; }
+		static XGPUBuffer* GetDrawCommandMainBuffer() { return _draw_command_main_buffer; }
 
-		static XGPUBuffer* GetDrawCommandsShadowBuffer() { return _draw_commands_shadow_buffer; }
+		static XGPUBuffer* GetDrawCommandShadowBuffer() { return _draw_command_shadow_buffer; }
 
-		static XGPUBuffer* GetRenderGroupsToCullMainBuffer() { return _render_groups_to_cull_main_buffer; }
+		static XGPUBuffer* GetRenderGroupToCullMainBuffer() { return _render_group_to_cull_main_buffer; }
 
-		static XGPUBuffer* GetRenderGroupsToCullShadowBuffer() { return _render_groups_to_cull_shadow_buffer; }
+		static XGPUBuffer* GetRenderGroupToCullShadowBuffer() { return _render_group_to_cull_shadow_buffer; }
 
 		static XGPUBuffer* GetVisibleStaticInstanceBuffer() { return _visible_static_instance_buffer; }
 

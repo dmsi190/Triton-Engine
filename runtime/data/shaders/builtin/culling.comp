@@ -41,62 +41,57 @@ struct Instance
 	mat4 world_matrix;
 };
 
-layout(set = 0, binding = 0, std430) writeonly buffer DrawCommandsMainBuffer
+layout(set = 0, binding = 2, std430) writeonly buffer DrawCommandMainBuffer
 {
     uint command_count;
     IndirectDrawCommand commands[];
-} draw_commands_main_buffer;
+} draw_command_main_buffer;
 
-layout(set = 0, binding = 1, std430) writeonly buffer DrawCommandsShadowBuffer
+layout(set = 0, binding = 3, std430) writeonly buffer DrawCommandShadowBuffer
 {
     uint command_count;
     IndirectDrawCommand commands[];
-} draw_commands_shadow_buffer;
+} draw_command_shadow_buffer;
 
-layout(set = 0, binding = 2, std430) writeonly buffer VisibleStaticInstancesBuffer
+layout(set = 0, binding = 4, std430) writeonly buffer VisibleStaticInstanceBuffer
 {
     uint indices[];
-} visible_static_instances_buffer;
+} visible_static_instance_buffer;
 
-layout(set = 0, binding = 3, std430) writeonly buffer VisibleDynamicInstancesBuffer
+layout(set = 0, binding = 5, std430) writeonly buffer VisibleDynamicInstanceBuffer
 {
     uint indices[];
-} visible_dynamic_instances_buffer;
+} visible_dynamic_instance_buffer;
 
-layout(set = 0, binding = 4, std430) readonly buffer RenderGroupsToCullMainBuffer
+layout(set = 0, binding = 6, std430) readonly buffer RenderGroupsToCullMainBuffer
 {
     uint indices[];
 } render_groups_to_cull_main_buffer;
 
-layout(set = 0, binding = 5, std430) readonly buffer RenderGroupsToCullShadowBuffer
+layout(set = 0, binding = 7, std430) readonly buffer RenderGroupsToCullShadowBuffer
 {
     uint indices[];
 } render_groups_to_cull_shadow_buffer;
 
-layout(set = 0, binding = 6, std430) readonly buffer CameraBuffer
+layout(set = 0, binding = 8, std430) readonly buffer CameraBuffer
 {
     Camera cameras[];
 } camera_buffer;
 
-layout(set = 0, binding = 7, std430) readonly buffer RenderGroupsMainBuffer
+layout(set = 0, binding = 9, std430) readonly buffer RenderGroupBuffer
 {
     RenderGroup groups[];
-} render_groups_main_buffer;
+} render_group_buffer;
 
-layout(set = 0, binding = 8, std430) readonly buffer RenderGroupsShadowBuffer
+layout(set = 0, binding = 10, std430) readonly buffer StaticInstanceBuffer
 {
     Instance instances[];
-} render_groups_shadow_buffer;
+} static_instance_buffer;
 
-layout(set = 0, binding = 9, std430) readonly buffer StaticRenderInstanceBuffer
+layout(set = 0, binding = 11, std430) readonly buffer DynamicInstanceBuffer
 {
     Instance instances[];
-} static_instances_buffer;
-
-layout(set = 0, binding = 10, std430) readonly buffer DynamicRenderInstanceBuffer
-{
-    Instance instances[];
-} dynamic_instances_buffer;
+} dynamic_instance_buffer;
 
 void main()
 {

@@ -50,53 +50,67 @@ triton::XRenderPassGeometry::XRenderPassGeometry(
         clearDepth,
         srcAttachmentsUsage,
         dstAttachmentsUsage
+    );    
+
+    std::vector<SRenderBindingGroupBinding>* buffer_binding_group_bindings =
+        new std::vector<SRenderBindingGroupBinding>();
+
+    buffer_binding_group_bindings->push_back(
+        {
+            CGraphicsBuffers::GetMaterialBuffer()->GetSlot(),
+            ERenderBindingGroupBindingType::StorageBuffer,
+            EShaderStageBit::Vertex,
+            (SGPUResource*)&CGraphicsBuffers::GetMaterialBuffer()->GetGPUResource()
+        }
+    );
+    buffer_binding_group_bindings->push_back(
+        {
+            CGraphicsBuffers::GetSkinnedBoneBuffer()->GetSlot(),
+            ERenderBindingGroupBindingType::StorageBuffer,
+            EShaderStageBit::Vertex,
+            (SGPUResource*)&CGraphicsBuffers::GetSkinnedBoneBuffer()->GetGPUResource()
+        }
+    );
+    buffer_binding_group_bindings->push_back(
+        {
+            CGraphicsBuffers::GetStaticInstanceBuffer()->GetSlot(),
+            ERenderBindingGroupBindingType::StorageBuffer,
+            EShaderStageBit::Vertex,
+            (SGPUResource*)&CGraphicsBuffers::GetStaticInstanceBuffer()->GetGPUResource()
+        }
+    );
+    buffer_binding_group_bindings->push_back(
+        {
+            CGraphicsBuffers::GetDynamicInstanceBuffer()->GetSlot(),
+            ERenderBindingGroupBindingType::StorageBuffer,
+            EShaderStageBit::Vertex,
+            (SGPUResource*)&CGraphicsBuffers::GetDynamicInstanceBuffer()->GetGPUResource()
+        }
     );
 
-    std::vector<SRenderBindingGroupBinding>* bufferBindingGroupBindings =
+    _gpuBindingGroupLayouts.push_back(CRenderCommandProxy::CreateBindingGroupLayout(*buffer_binding_group_bindings));
+
+    std::vector<SRenderBindingGroupBinding>* texture_binding_group_bindings =
         new std::vector<SRenderBindingGroupBinding>();
 
-    bufferBindingGroupBindings->push_back({ 0, ERenderBindingGroupBindingType::StorageBuffer, EShaderStageBit::Vertex, nullptr });
-    bufferBindingGroupBindings->push_back({ 1, ERenderBindingGroupBindingType::StorageBuffer, EShaderStageBit::Vertex, nullptr });
-    bufferBindingGroupBindings->push_back({ 2, ERenderBindingGroupBindingType::StorageBuffer, EShaderStageBit::Vertex, nullptr });
-    bufferBindingGroupBindings->push_back({ 3, ERenderBindingGroupBindingType::StorageBuffer, EShaderStageBit::Vertex, nullptr });
+    for (usize i = 0; i < 4; ++i)
+        texture_binding_group_bindings->push_back(
+            {
+                i,
+                ERenderBindingGroupBindingType::TextureSampler,
+                EShaderStageBit::Pixel,
+                nullptr
+            }
+        );
 
-    _gpuBindingGroupLayouts.push_back(CRenderCommandProxy::CreateBindingGroupLayout(*bufferBindingGroupBindings));
-
-    delete bufferBindingGroupBindings;
-
-    std::vector<SRenderBindingGroupBinding>* textureBindingGroupBindings =
-        new std::vector<SRenderBindingGroupBinding>();
-
-    textureBindingGroupBindings->push_back({ 0, ERenderBindingGroupBindingType::TextureSampler, EShaderStageBit::Pixel, nullptr });
-    textureBindingGroupBindings->push_back({ 1, ERenderBindingGroupBindingType::TextureSampler, EShaderStageBit::Pixel, nullptr });
-    textureBindingGroupBindings->push_back({ 2, ERenderBindingGroupBindingType::TextureSampler, EShaderStageBit::Pixel, nullptr });
-    textureBindingGroupBindings->push_back({ 3, ERenderBindingGroupBindingType::TextureSampler, EShaderStageBit::Pixel, nullptr });
-
-    _gpuBindingGroupLayouts.push_back(CRenderCommandProxy::CreateBindingGroupLayout(*textureBindingGroupBindings));
-
-    delete textureBindingGroupBindings;
-
-    std::vector<SRenderBindingGroupBinding>* bufferBindingGroupBufferBindings =
-        new std::vector<SRenderBindingGroupBinding>();
-    std::vector<SRenderBindingGroupBinding>* bufferBindingGroupTextureBindings =
-        new std::vector<SRenderBindingGroupBinding>();
-
-    const SGPUBufferResource& instanceStaticBuffer = CGraphicsBuffers::GetStaticInstanceBuffer()->GetGPUResource();
-    const SGPUBufferResource& instanceDynamicBuffer = CGraphicsBuffers::GetDynamicInstanceBuffer()->GetGPUResource();
-    const SGPUBufferResource& materialBuffer = CGraphicsBuffers::GetMaterialBuffer()->GetGPUResource();
-    const SGPUBufferResource& skinnedBoneBuffer = CGraphicsBuffers::GetSkinnedBoneBuffer()->GetGPUResource();
-    
-    bufferBindingGroupBufferBindings->push_back({ 0, ERenderBindingGroupBindingType::StorageBuffer, EShaderStageBit::Vertex, (SGPUResource*)&instanceStaticBuffer });
-    bufferBindingGroupBufferBindings->push_back({ 1, ERenderBindingGroupBindingType::StorageBuffer, EShaderStageBit::Vertex, (SGPUResource*)&instanceDynamicBuffer });
-    bufferBindingGroupBufferBindings->push_back({ 2, ERenderBindingGroupBindingType::StorageBuffer, EShaderStageBit::Vertex, (SGPUResource*)&materialBuffer });
-    bufferBindingGroupBufferBindings->push_back({ 3, ERenderBindingGroupBindingType::StorageBuffer, EShaderStageBit::Vertex, (SGPUResource*)&skinnedBoneBuffer });
+    _gpuBindingGroupLayouts.push_back(CRenderCommandProxy::CreateBindingGroupLayout(*texture_binding_group_bindings));
 
     _gpuBindingGroupBuffersArrays[0].push_back(
         CRenderCommandProxy::CreateBindingGroup(
             0,
             _gpuBindingGroupLayouts[0],
-            *bufferBindingGroupBufferBindings,
-            *bufferBindingGroupTextureBindings
+            *buffer_binding_group_bindings,
+            *texture_binding_group_bindings
         )
     );
 
@@ -104,8 +118,8 @@ triton::XRenderPassGeometry::XRenderPassGeometry(
         _gpuBindingGroupBuffersArrays[0][0]
     );
 
-    delete bufferBindingGroupTextureBindings;
-    delete bufferBindingGroupBufferBindings;
+    delete buffer_binding_group_bindings;
+    delete texture_binding_group_bindings;
 
     _gpuPipeline = CRenderCommandProxy::CreatePipeline(
         _shader->GetGPUResource(),
