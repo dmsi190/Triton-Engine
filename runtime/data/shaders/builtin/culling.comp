@@ -41,57 +41,62 @@ struct Instance
 	mat4 world_matrix;
 };
 
-layout(set = 0, binding = 0, std430) writeonly buffer MainIndirectDrawCommandsBuffer
+layout(set = 0, binding = 0, std430) writeonly buffer DrawCommandsMainBuffer
 {
     uint command_count;
     IndirectDrawCommand commands[];
-} main_indirect_draw_commands_buffer;
+} draw_commands_main_buffer;
 
-layout(set = 0, binding = 1, std430) writeonly buffer ShadowIndirectDrawCommandsBuffer
+layout(set = 0, binding = 1, std430) writeonly buffer DrawCommandsShadowBuffer
 {
     uint command_count;
     IndirectDrawCommand commands[];
-} shadow_indirect_draw_commands_buffer;
+} draw_commands_shadow_buffer;
 
-layout(set = 0, binding = 2, std430) writeonly buffer MainCommandRenderGroupIndicesBuffer
+layout(set = 0, binding = 2, std430) writeonly buffer VisibleStaticInstancesBuffer
 {
     uint indices[];
-} main_command_render_group_indices;
+} visible_static_instances_buffer;
 
-layout(set = 0, binding = 3, std430) writeonly buffer ShadowCommandRenderGroupIndicesBuffer
+layout(set = 0, binding = 3, std430) writeonly buffer VisibleDynamicInstancesBuffer
 {
     uint indices[];
-} shadow_command_render_group_indices;
+} visible_dynamic_instances_buffer;
 
-layout(set = 0, binding = 4, std430) writeonly buffer VisibleRenderStaticIndicesBuffer
+layout(set = 0, binding = 4, std430) readonly buffer RenderGroupsToCullMainBuffer
 {
     uint indices[];
-} visible_render_static_indices_buffer;
+} render_groups_to_cull_main_buffer;
 
-layout(set = 0, binding = 5, std430) writeonly buffer VisibleRenderDynamicIndicesBuffer
+layout(set = 0, binding = 5, std430) readonly buffer RenderGroupsToCullShadowBuffer
 {
     uint indices[];
-} visible_render_dynamic_indices_buffer;
+} render_groups_to_cull_shadow_buffer;
 
 layout(set = 0, binding = 6, std430) readonly buffer CameraBuffer
 {
     Camera cameras[];
 } camera_buffer;
 
-layout(set = 0, binding = 7, std430) readonly buffer RenderGroupBuffer
+layout(set = 0, binding = 7, std430) readonly buffer RenderGroupsMainBuffer
 {
     RenderGroup groups[];
-} render_group_buffer;
+} render_groups_main_buffer;
 
-layout(set = 0, binding = 8, std430) readonly buffer RenderInstanceStaticBuffer
+layout(set = 0, binding = 8, std430) readonly buffer RenderGroupsShadowBuffer
 {
     Instance instances[];
-} render_instance_static_buffer;
+} render_groups_shadow_buffer;
 
-layout(set = 0, binding = 9, std430) readonly buffer RenderInstanceDynamicBuffer
+layout(set = 0, binding = 9, std430) readonly buffer StaticRenderInstanceBuffer
 {
     Instance instances[];
-} render_instance_dynamic_buffer;
+} static_instances_buffer;
+
+layout(set = 0, binding = 10, std430) readonly buffer DynamicRenderInstanceBuffer
+{
+    Instance instances[];
+} dynamic_instances_buffer;
 
 void main()
 {
