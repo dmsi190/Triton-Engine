@@ -59,7 +59,6 @@ triton::XRenderPassGeometry::XRenderPassGeometry(
     bufferBindingGroupBindings->push_back({ 1, ERenderBindingGroupBindingType::StorageBuffer, EShaderStageBit::Vertex, nullptr });
     bufferBindingGroupBindings->push_back({ 2, ERenderBindingGroupBindingType::StorageBuffer, EShaderStageBit::Vertex, nullptr });
     bufferBindingGroupBindings->push_back({ 3, ERenderBindingGroupBindingType::StorageBuffer, EShaderStageBit::Vertex, nullptr });
-    bufferBindingGroupBindings->push_back({ 4, ERenderBindingGroupBindingType::StorageBuffer, EShaderStageBit::Vertex, nullptr });
 
     _gpuBindingGroupLayouts.push_back(CRenderCommandProxy::CreateBindingGroupLayout(*bufferBindingGroupBindings));
 
