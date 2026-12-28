@@ -2,7 +2,7 @@
 
 layout (local_size_x = 256, local_size_y = 1, local_size_z = 1) in;
 
-struct IndirectDrawCommand
+struct DrawCommand
 {
 	uint index_count;
     uint instance_count;
@@ -44,13 +44,13 @@ struct Instance
 layout(set = 0, binding = 2, std430) writeonly buffer DrawCommandMainBuffer
 {
     uint command_count;
-    IndirectDrawCommand commands[];
+    DrawCommand commands[];
 } draw_command_main_buffer;
 
 layout(set = 0, binding = 3, std430) writeonly buffer DrawCommandShadowBuffer
 {
     uint command_count;
-    IndirectDrawCommand commands[];
+    DrawCommand commands[];
 } draw_command_shadow_buffer;
 
 layout(set = 0, binding = 4, std430) writeonly buffer VisibleStaticInstanceBuffer
@@ -63,15 +63,15 @@ layout(set = 0, binding = 5, std430) writeonly buffer VisibleDynamicInstanceBuff
     uint indices[];
 } visible_dynamic_instance_buffer;
 
-layout(set = 0, binding = 6, std430) readonly buffer RenderGroupsToCullMainBuffer
+layout(set = 0, binding = 6, std430) readonly buffer RenderGroupToCullMainBuffer
 {
     uint indices[];
-} render_groups_to_cull_main_buffer;
+} render_group_to_cull_main_buffer;
 
-layout(set = 0, binding = 7, std430) readonly buffer RenderGroupsToCullShadowBuffer
+layout(set = 0, binding = 7, std430) readonly buffer RenderGroupToCullShadowBuffer
 {
     uint indices[];
-} render_groups_to_cull_shadow_buffer;
+} render_group_to_cull_shadow_buffer;
 
 layout(set = 0, binding = 8, std430) readonly buffer CameraBuffer
 {
