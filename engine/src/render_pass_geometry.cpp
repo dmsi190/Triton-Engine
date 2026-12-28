@@ -56,36 +56,36 @@ triton::XRenderPassGeometry::XRenderPassGeometry(
         new std::vector<SRenderBindingGroupBinding>();
 
     buffer_binding_group_bindings->push_back(
-        {
+        SRenderBindingGroupBinding(
             CGraphicsBuffers::GetMaterialBuffer()->GetSlot(),
             ERenderBindingGroupBindingType::StorageBuffer,
             EShaderStageBit::Vertex,
             (SGPUResource*)&CGraphicsBuffers::GetMaterialBuffer()->GetGPUResource()
-        }
+        )
     );
     buffer_binding_group_bindings->push_back(
-        {
+        SRenderBindingGroupBinding(
             CGraphicsBuffers::GetSkinnedBoneBuffer()->GetSlot(),
             ERenderBindingGroupBindingType::StorageBuffer,
             EShaderStageBit::Vertex,
             (SGPUResource*)&CGraphicsBuffers::GetSkinnedBoneBuffer()->GetGPUResource()
-        }
+        )
     );
     buffer_binding_group_bindings->push_back(
-        {
+        SRenderBindingGroupBinding(
             CGraphicsBuffers::GetStaticInstanceBuffer()->GetSlot(),
             ERenderBindingGroupBindingType::StorageBuffer,
             EShaderStageBit::Vertex,
             (SGPUResource*)&CGraphicsBuffers::GetStaticInstanceBuffer()->GetGPUResource()
-        }
+        )
     );
     buffer_binding_group_bindings->push_back(
-        {
+        SRenderBindingGroupBinding(
             CGraphicsBuffers::GetDynamicInstanceBuffer()->GetSlot(),
             ERenderBindingGroupBindingType::StorageBuffer,
             EShaderStageBit::Vertex,
             (SGPUResource*)&CGraphicsBuffers::GetDynamicInstanceBuffer()->GetGPUResource()
-        }
+        )
     );
 
     _gpuBindingGroupLayouts.push_back(CRenderCommandProxy::CreateBindingGroupLayout(*buffer_binding_group_bindings));
@@ -95,12 +95,12 @@ triton::XRenderPassGeometry::XRenderPassGeometry(
 
     for (usize i = 0; i < 4; ++i)
         texture_binding_group_bindings->push_back(
-            {
+            SRenderBindingGroupBinding(
                 i,
                 ERenderBindingGroupBindingType::TextureSampler,
                 EShaderStageBit::Pixel,
                 nullptr
-            }
+            )
         );
 
     _gpuBindingGroupLayouts.push_back(CRenderCommandProxy::CreateBindingGroupLayout(*texture_binding_group_bindings));
