@@ -184,7 +184,7 @@ void triton::XGPUBuffer::Flush()
     if (_dirty_bit == True)
         Write(0, (const u8*)_staging_buffer, _staging_element_count * _element_byte_size);
 
-    _dirty_bit = True;
+    _dirty_bit = False;
 }
 
 void triton::XGPUBuffer::ResizeBuffers(usize new_size)
