@@ -9,9 +9,11 @@ namespace triton
 {
 	class cContext;
 
+	using GPUBufferStagingIndex = types::usize;
+
 	struct SGPUBufferFrame
 	{
-		types::usize begin_index;
+		GPUBufferStagingIndex begin_index;
 		types::usize count;
 	};
 
@@ -43,16 +45,16 @@ namespace triton
 
 		void Write(types::usize offset, const types::u8* data, types::usize byte_size);
 
-		types::usize AcquireFreeStagingIndex();
+		GPUBufferStagingIndex AcquireFreeStagingIndex();
 
 		SGPUBufferFrame AcquireFreeStagingFrame(types::usize count);
 
-		void ReleaseStagingIndex(types::usize index);
+		void ReleaseStagingIndex(GPUBufferStagingIndex index);
 
 		void ReleaseStagingFrame(const SGPUBufferFrame& frame);
 
 		void WriteStaging(
-			types::usize index,
+			GPUBufferStagingIndex index,
 			types::usize element_local_byte_offset,
 			const void* data,
 			types::usize byte_size
