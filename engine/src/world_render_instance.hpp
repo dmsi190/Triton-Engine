@@ -24,21 +24,13 @@ namespace triton
 
 	struct SRenderInstance
 	{
-        types::s32                  prev_node_index;
-        types::s32                  next_node_index;
         types::u32                  instance_buffer_index;
-        types::boolean              active;
         XWorldObject*               connected_object;
 
         explicit SRenderInstance(
-            types::s32 prev_node_index,
-            types::s32 next_node_index,
             types::u32 instance_buffer_index,
             XWorldObject* connected_object
-        ) : prev_node_index(prev_node_index),
-            next_node_index(next_node_index),
-            instance_buffer_index(instance_buffer_index),
-            active(types::True),
+        ) : instance_buffer_index(instance_buffer_index),
             connected_object(connected_object) {}
 
         ~SRenderInstance() = default;

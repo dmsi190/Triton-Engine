@@ -37,11 +37,6 @@ namespace triton
 		SGPUBufferFrame					_instance_buffer_frame;
 		SMemAlloc						_instances_memory;
 		SRenderInstance*				_instances;
-		SMemAlloc						_free_list_memory;
-		types::usize*					_free_list;
-		types::usize					_free_list_capacity;
-		types::s32						_head;
-		types::s32						_tail;
 
 	public:
 		explicit XRenderGroup(
@@ -56,7 +51,7 @@ namespace triton
 
 		~XRenderGroup() override;
 
-		const SRenderInstance* AddInstance(XWorldObject* connected_object);
+		SRenderInstance* AddInstance(XWorldObject* connected_object);
 
 		void RemoveInstance(SRenderInstance* instance);
 

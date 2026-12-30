@@ -17,7 +17,7 @@ namespace triton
 
 		ERenderInstanceMotionType			_motion_type = ERenderInstanceMotionType::Unknown;
 		XRenderGroup*						_render_group;
-		const SRenderInstance*				_render_instance;
+		SRenderInstance*					_render_instance;
 		cTransform							_transform;
 		XMaterial*							_material;
 		XSkeleton*							_skeleton;
@@ -32,7 +32,7 @@ namespace triton
 			const cVector3& world_position = cVector3(0.0f)
 		);
 
-		~XWorldObject() override = default;
+		~XWorldObject() override;
 
 		void SetMaterial(XMaterial* material);
 

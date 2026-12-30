@@ -1,5 +1,6 @@
 // world_render_group.cpp
 
+#include <cstring>
 #include "world_render_group.hpp"
 #include "graphics_buffers.hpp"
 #include "world_object.hpp"
@@ -35,24 +36,16 @@ triton::XRenderGroup::XRenderGroup(
 
 	_instance_buffer_start_offset = _instance_buffer_frame.begin_index;
 
-	_instances_memory = CMemoryAllocator::Allocate(_max_instance_count * sizeof(SRenderInstance));
+	const usize instances_buffer_byte_size = _max_instance_count * sizeof(SRenderInstance);
+
+	_instances_memory = CMemoryAllocator::Allocate(instances_buffer_byte_size);
 	_instances = (SRenderInstance*)_instances_memory.mem;
 
-	_free_list_memory = CMemoryAllocator::Allocate(_max_instance_count * sizeof(usize));
-	_free_list = (usize*)_free_list_memory.mem;
-	_free_list_capacity = 0;
-
-	for (usize i = 0; i < _max_instance_count; ++i, ++_free_list_capacity)
-		_free_list[i] = i;
-
-	_head = -1;
-	_tail = -1;
+	std::memset(&_instances[0], 0, instances_buffer_byte_size);
 }
 
 triton::XRenderGroup::~XRenderGroup()
 {
-	CMemoryAllocator::Deallocate(_free_list_memory);
-
 	CMemoryAllocator::Deallocate(_instances_memory);
 
 	if (_motion_type == ERenderInstanceMotionType::Static)
@@ -61,113 +54,45 @@ triton::XRenderGroup::~XRenderGroup()
 		CGraphicsBuffers::GetDynamicInstanceBuffer()->ReleaseStagingFrame(_instance_buffer_frame);
 }
 
-const triton::SRenderInstance* triton::XRenderGroup::AddInstance(XWorldObject* connected_object)
+triton::SRenderInstance* triton::XRenderGroup::AddInstance(XWorldObject* connected_object)
 {
-	if (!_free_list_capacity)
+	if (_instance_count >= _max_instance_count || !connected_object)
 		return nullptr;
 
-	const usize free_index = _free_list[--_free_list_capacity];
+	SRenderInstance& new_instance = _instances[_instance_count];
 
-	if (_head == -1)
-	{
-		_head = free_index;
-		_tail = free_index;
-
-		_instances[free_index] = SRenderInstance(
-			-1,
-			-1,
-			0,
-			connected_object
-		);
-	}
-	else
-	{
-		_instances[_tail].next_node_index = free_index;
-
-		_instances[free_index] = SRenderInstance(
-			_tail,
-			-1,
-			_instances[_tail].instance_buffer_index + 1,
-			connected_object
-		);
-
-		_tail = free_index;
-	}
+	new_instance = SRenderInstance(
+		_instance_buffer_start_offset + _instance_count,
+		connected_object
+	);
 
 	_instance_count += 1;
 
-	return &_instances[free_index];
+	return &new_instance;
 }
 
 void triton::XRenderGroup::RemoveInstance(SRenderInstance* instance)
 {
-	if (!instance ||
-		instance->active == False ||
-		_free_list_capacity >= _max_instance_count ||
-		instance < _instances)
+	if (!_instance_count || !instance)
 		return;
 
-	const s32 index_to_free = instance - _instances;
+	const u32 last_instance_buffer_index = _instance_buffer_start_offset + _instance_count - 1;
 
-	const s32 tail_index = _tail;
-
-	if (index_to_free != tail_index)
+	if (instance->instance_buffer_index != last_instance_buffer_index)
 	{
-		SRenderInstance& removed = _instances[index_to_free];
-		SRenderInstance& tail = _instances[tail_index];
+		const SRenderInstance& last_instance = _instances[_instance_count - 1];
 
-		const s32 left = removed.prev_node_index;
-		const s32 right = removed.next_node_index;
-
-		const s32 tail_prev = tail.prev_node_index;
-
-		_instances[tail_prev].next_node_index = -1;
-
-		tail.prev_node_index = left;
-		tail.next_node_index = right == tail_index ? -1 : right;
-
-		if (left != -1)
-			_instances[left].next_node_index = tail_index;
-		else
-			_head = tail_index;
-
-		if (right != -1 && right != tail_index)
-			_instances[right].prev_node_index = tail_index;
-
-		_tail = right == tail_index ? tail_index : tail_prev;
-
-		tail.instance_buffer_index = removed.instance_buffer_index;
-
-		const SRenderInstance* updated_instance = &tail;
+		instance->connected_object = last_instance.connected_object;
 
 		instance->SetMaterialIndex(
-			updated_instance->connected_object->GetMotionType(),
-			updated_instance->connected_object->GetMaterialIndex()
+			instance->connected_object->GetMotionType(),
+			instance->connected_object->GetMaterialIndex()
 		);
-
 		instance->SetWorldMatrix(
-			updated_instance->connected_object->GetMotionType(),
-			updated_instance->connected_object->GetWorldMatrix()
+			instance->connected_object->GetMotionType(),
+			instance->connected_object->GetWorldMatrix()
 		);
 	}
-	else
-	{
-		const s32 new_tail = _instances[tail_index].prev_node_index;
-
-		_tail = new_tail;
-
-		if (new_tail != -1)
-			_instances[new_tail].next_node_index = -1;
-		else
-			_head = -1;
-	}
-
-	_free_list[_free_list_capacity++] = index_to_free;
-
-	_instances[index_to_free].prev_node_index = -1;
-	_instances[index_to_free].next_node_index = -1;
-
-	instance->active = False;
 
 	_instance_count -= 1;
 }

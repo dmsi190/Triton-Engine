@@ -28,6 +28,11 @@ triton::XWorldObject::XWorldObject(
 	SetWorldPosition(world_position);
 }
 
+triton::XWorldObject::~XWorldObject()
+{
+	_render_group->RemoveInstance(_render_instance);
+}
+
 void triton::XWorldObject::SetMaterial(XMaterial* material)
 {
 	_material = material;
