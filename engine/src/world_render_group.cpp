@@ -10,14 +10,14 @@ using namespace types;
 triton::XRenderGroup::XRenderGroup(
 	const SMemAlloc& mem_alloc,
 	cContext* context,
+	XCamera* camera,
 	ERenderInstanceMotionType motion_type,
-	XRenderDomain* render_domain,
 	const SGeometryView& shared_geometry,
 	XMaterial* shared_material,
 	types::usize max_instance_count
 ) : iObject(mem_alloc, context),
 	_motion_type(motion_type),
-	_render_domain(render_domain),
+	_camera(camera),
 	_shared_geometry(shared_geometry),
 	_shared_material(shared_material),
 	_max_instance_count(max_instance_count),

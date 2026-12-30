@@ -7,20 +7,19 @@
 #include "input_backend.hpp"
 #include "geometry_storage.hpp"
 #include "gpu_buffer.hpp"
-#include "world_render_domain.hpp"
 #include "graphics.hpp"
 #include "render_pass_culling.hpp"
 #include "graphics_buffers.hpp"
 #include "render_command_proxy.hpp"
 #include "creator.hpp"
 #include "synchronization.hpp"
+#include "world_render_group.hpp"
 
 using namespace types;
 
 triton::XRenderPassGeometry::XRenderPassGeometry(
     const SMemAlloc& mem_alloc,
     cContext* context,
-    XRenderDomain* renderDomain,
     XRenderTarget* render_target,
     boolean bClearRenderTarget,
     const cVector4& clearColor,
@@ -34,7 +33,6 @@ triton::XRenderPassGeometry::XRenderPassGeometry(
     const std::vector<SShaderTextureBinding>& inputTextures
 ) :
     IRenderPass(mem_alloc, context, ERenderPassDispatch::Geometry),
-    _renderDomain(renderDomain),
     _bClearRenderTarget(bClearRenderTarget),
     _renderTarget(render_target),
     _shader(shader),
@@ -141,6 +139,23 @@ triton::XRenderPassGeometry::~XRenderPassGeometry()
         CRenderCommandProxy::DestroyBindingGroupLayout(gpuBindingGroupLayout);
 
     CRenderCommandProxy::DestroyRenderPass(_gpuRenderPass);
+}
+
+void triton::XRenderPassGeometry::AddRenderGroup(XRenderGroup* render_group)
+{
+    _render_groups.push_back(render_group);
+}
+
+void triton::XRenderPassGeometry::RemoveRenderGroup(XRenderGroup* render_group)
+{
+    for (usize i = 0; i < _render_groups.size(); ++i)
+    {
+        if (_render_groups.at(i) == render_group)
+        {
+            _render_groups.erase(_render_groups.begin() + i);
+            break;
+        }
+    }
 }
 
 void triton::XRenderPassGeometry::Render()
@@ -317,11 +332,9 @@ void triton::XRenderPassGeometry::Draw()
         (cpuword)&_gpuBindingGroupBuffersArrays[mainThreadWriteIndex]
     ));
 
-    const std::vector<XRenderGroup*>& render_groups = _renderDomain->GetRenderGroups();
-
-    for (usize i = 0; i < render_groups.size(); i++)
+    for (usize i = 0; i < _render_groups.size(); i++)
     {
-        XRenderGroup* render_group = render_groups.at(i);
+        XRenderGroup* render_group = _render_groups.at(i);
 
         XMaterial* shared_material = render_group->GetSharedMaterial();
 

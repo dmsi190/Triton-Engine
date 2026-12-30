@@ -5,15 +5,14 @@
 #include <vector>
 #include "object.hpp"
 #include "world_render_instance.hpp"
-#include "camera.hpp"
 #include "render_instance_motion_type.hpp"
 #include "geometry_view.hpp"
-#include "material.hpp"
 #include "gpu_buffer.hpp"
 
 namespace triton
 {
-	class XRenderDomain;
+	class XCamera;
+	class XMaterial;
 
 	struct SRenderGroupGPULayout final
 	{
@@ -27,7 +26,7 @@ namespace triton
 	{
 		TRITON_OBJECT(XRenderGroup)
 		
-		XRenderDomain*					_render_domain;
+		XCamera*						_camera;
 		ERenderInstanceMotionType		_motion_type;
 		SGeometryView					_shared_geometry;
 		XMaterial*						_shared_material;
@@ -42,8 +41,8 @@ namespace triton
 		explicit XRenderGroup(
 			const SMemAlloc& mem_alloc,
 			cContext* context,
+			XCamera* camera,
 			ERenderInstanceMotionType motion_type,
-			XRenderDomain* render_domain,
 			const SGeometryView& shared_geometry,
 			XMaterial* shared_material,
 			types::usize max_instance_count
@@ -55,8 +54,8 @@ namespace triton
 
 		void RemoveInstance(SRenderInstance* instance);
 
-		inline XRenderDomain* GetRenderDomain() const { return _render_domain; }
-
+		inline XCamera* GetCamera() const { return _camera; }
+		
 		inline ERenderInstanceMotionType GetMotionType() const { return _motion_type; }
 
 		inline const SGeometryView& GetSharedGeometry() const { return _shared_geometry; }

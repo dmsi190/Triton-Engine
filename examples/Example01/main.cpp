@@ -11,7 +11,6 @@
 #include "creator.hpp"
 #include "model.hpp"
 #include "render_pass_geometry.hpp"
-#include "world_render_domain.hpp"
 #include "world_object.hpp"
 
 using namespace triton;
@@ -51,17 +50,19 @@ public:
         XRenderPassGeometry* geom_render_pass =
             _context->GetSubsystem<XGraphics>()->GetOpaqueRigidPass();
 
-        XRenderDomain* render_domain = geom_render_pass->GetRenderDomain();
-
         const usize k_grid_size = 16;
         const usize k_grid_step = 32;
 
-        XRenderGroup* render_group1 = render_domain->CreateRenderGroup(
+        XRenderGroup* render_group1 = CCreator::Create<XRenderGroup>(
+            _context,
+            _context->GetSubsystem<XGraphics>()->GetCamera(),
             ERenderInstanceMotionType::Static,
             model1_geom,
             model1->GetMaterial(),
             k_grid_size * k_grid_size * k_grid_size
         );
+
+        geom_render_pass->AddRenderGroup(render_group1);
 
         for (s32 x = 0; x < k_grid_size; x++)
         {

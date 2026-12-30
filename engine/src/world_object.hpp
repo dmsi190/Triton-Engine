@@ -3,7 +3,6 @@
 #pragma once
 
 #include "object.hpp"
-#include "world_render_domain.hpp"
 #include "world_render_group.hpp"
 #include "skeleton.hpp"
 #include "skin.hpp"

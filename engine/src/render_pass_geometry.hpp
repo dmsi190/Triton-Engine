@@ -21,13 +21,12 @@
 
 namespace triton
 {
-    class XRenderDomain;
+    class XRenderGroup;
 
     class XRenderPassGeometry : public IRenderPass
     {
         TRITON_OBJECT(XRenderPassGeometry)
 
-        XRenderDomain*                                  _renderDomain;
         std::optional<SClearState>                      _clearState = std::nullopt;
         std::vector<SGPUBufferResource>                 _inputBuffers = {};
         std::vector<SShaderTextureBinding>              _inputTextures = {};
@@ -43,12 +42,12 @@ namespace triton
         SRenderPassPushConstantsLayout                  _pushConstantArrays[2];
         std::vector<SGPUBindingGroupLayoutResource>     _gpuBindingGroupLayouts;
         std::vector<SGPUBindingGroupResource>           _gpuBindingGroupBuffersArrays[2];
+        std::vector<XRenderGroup*>                      _render_groups;
 
     public:
         explicit XRenderPassGeometry(
             const SMemAlloc& mem_alloc,
             cContext* context,
-            XRenderDomain* renderDomain,
             XRenderTarget* render_target,
             types::boolean bClearRenderTarget,
             const cVector4& clearColor,
@@ -63,11 +62,13 @@ namespace triton
         );
         ~XRenderPassGeometry() override;
 
+        void AddRenderGroup(XRenderGroup* render_group);
+
+        void RemoveRenderGroup(XRenderGroup* render_group);
+
         void Render() override;
 
         inline types::boolean IsRenderTargetClearRequired() const { return _bClearRenderTarget; }
-
-        inline XRenderDomain* GetRenderDomain() { return _renderDomain; }
 
         inline XShader* GetShader() { return _shader; }
 

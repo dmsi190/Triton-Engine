@@ -25,7 +25,6 @@ namespace triton
         XShader*                    _opaque_skinned_pbr_shader;
         XRenderTarget*              _opaque_render_target;
         XCamera*                    _camera;
-        XRenderDomain*              _render_domain;
         XRenderPassCulling*         _culling_pass;
         XRenderPassGeometry*        _opaque_rigid_pass;
         XRenderPassGeometry*        _opaque_skinned_pass;
@@ -64,7 +63,7 @@ namespace triton
 
         const SGPUTextureResource& CreateRenderTargets();
 
-        void CreateCameraAndRenderDomain();
+        void CreateCamera();
 
         void CreateRenderPasses();
 
@@ -72,7 +71,7 @@ namespace triton
 
         void DestroyRenderTargets();
 
-        void DestroyCameraAndRenderDomain();
+        void DestroyCamera();
 
         void DestroyRenderPasses();
 

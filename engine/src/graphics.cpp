@@ -19,7 +19,6 @@
 #include "gpu_buffer.hpp"
 #include "render_pass_culling.hpp"
 #include "render_pass_geometry.hpp"
-#include "world_render_domain.hpp"
 
 using namespace types;
 
@@ -259,11 +258,9 @@ const triton::SGPUTextureResource& triton::XGraphics::CreateRenderTargets()
     return swapchain_present_texture;
 }
 
-void triton::XGraphics::CreateCameraAndRenderDomain()
+void triton::XGraphics::CreateCamera()
 {
     _camera = CCreator::Create<XCamera>(_context, 65.0f, 0.01f, 1000.0f);
-
-    _render_domain = CCreator::Create<XRenderDomain>(_context, _camera);
 }
 
 void triton::XGraphics::CreateRenderPasses()
@@ -420,7 +417,6 @@ void triton::XGraphics::CreateRenderPasses()
 
         _opaque_rigid_pass = CCreator::Create<XRenderPassGeometry>(
             _context,
-            _render_domain,
             _opaque_render_target,
             True,
             cVector4(0.45f, 0.45f, 0.45f, 1.0f),
@@ -451,10 +447,8 @@ void triton::XGraphics::DestroyRenderTargets()
     CCreator::Destroy<XRenderTarget>(_opaque_render_target);
 }
 
-void triton::XGraphics::DestroyCameraAndRenderDomain()
+void triton::XGraphics::DestroyCamera()
 {
-    CCreator::Destroy<XRenderDomain>(_render_domain);
-
     CCreator::Destroy<XCamera>(_camera);
 }
 
@@ -486,7 +480,7 @@ triton::XGraphics::XGraphics(const SMemAlloc& mem_alloc, cContext* context) : XS
 
     const SGPUTextureResource& swapchain_present_texture = CreateRenderTargets();
 
-    CreateCameraAndRenderDomain();
+    CreateCamera();
 
     CreateRenderPasses();
 
@@ -503,7 +497,7 @@ triton::XGraphics::~XGraphics()
 
     DestroyRenderPasses();
 
-    DestroyCameraAndRenderDomain();
+    DestroyCamera();
 
     DestroyRenderTargets();
 
