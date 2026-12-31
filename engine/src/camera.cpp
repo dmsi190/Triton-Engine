@@ -158,8 +158,17 @@ void triton::XCamera::CalculateFrustum()
     far_plane.SetW(r3.GetW() - r2.GetW());
 
     auto NormalizePlane = [](cVector4& plane) {
-        const f32 length = glm::length(glm::vec3(plane.GetX(), plane.GetY(), plane.GetZ()));
-        plane = cVector4(plane.GetX() / length, plane.GetY() / length, plane.GetZ() / length, plane.GetW() / length);
+        const f32 length = cVector3(
+            plane.GetX(),
+            plane.GetY(),
+            plane.GetZ()
+        ).Length();
+        plane = cVector4(
+            plane.GetX() / length,
+            plane.GetY() / length,
+            plane.GetZ() / length,
+            plane.GetW() / length
+        );
     };
     
     NormalizePlane(left_plane);

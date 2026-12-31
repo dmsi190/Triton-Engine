@@ -76,6 +76,7 @@ namespace triton
 
 		cVector3 Cross(const cVector3& axis);
 		void Normalize();
+		types::f32 Length();
 
 		inline types::f32 GetX() const { return _vec.x; }
 		inline types::f32 GetY() const { return _vec.y; }

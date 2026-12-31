@@ -118,6 +118,11 @@ void triton::cVector3::Normalize()
 	_vec = glm::normalize(_vec);
 }
 
+f32 triton::cVector3::Length()
+{
+	return glm::length(_vec);
+}
+
 triton::cVector4::cVector4(const glm::vec4& vec) : _vec(vec) {}
 
 triton::cVector4::cVector4(f32 value) : _vec(glm::vec4(value, value, value, value)) {}
