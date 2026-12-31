@@ -17,18 +17,12 @@ triton::XCamera::XCamera(
     f32 fov,
     f32 zNear,
     f32 zFar
-) : iObject(mem_alloc, context),
+) :
+    iObject(mem_alloc, context),
+    CStagingBufferElement(CGraphicsBuffers::GetCameraBuffer()),
     _fov(fov),
     _zNear(zNear),
-    _zFar(zFar)
-{
-    _buffer_index = CGraphicsBuffers::GetCameraBuffer()->AcquireStagingIndex();
-}
-
-triton::XCamera::~XCamera()
-{
-    CGraphicsBuffers::GetCameraBuffer()->ReleaseStagingIndex(_buffer_index);
-}
+    _zFar(zFar) {}
 
 void triton::XCamera::Bind(XRenderPassGeometry* pass)
 {

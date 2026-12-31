@@ -8,6 +8,7 @@
 #include "texture.hpp"
 #include "gpu_binding_group_resource.hpp"
 #include "gpu_binding_group_layout_resource.hpp"
+#include "staging_buffer_element.hpp"
 
 namespace triton
 {
@@ -18,13 +19,12 @@ namespace triton
         types::f32 shininess = 0.0f;
     };
 
-    class XMaterial : public iObject
+    class XMaterial : public iObject, public CStagingBufferElement
     {
         TRITON_OBJECT(XMaterial)
 
         SGPUBindingGroupLayoutResource  _gpuBindingGroupLayout = SGPUBindingGroupLayoutResource::Invalid();
         SGPUBindingGroupResource        _gpuBindingGroup = SGPUBindingGroupResource::Invalid();
-        types::usize                    _buffer_index;
         XTexture*                       _diffuseTexture;
         XTexture*                       _normalTexture;
         XTexture*                       _roughnessTexture;
@@ -46,7 +46,7 @@ namespace triton
             types::f32 shininess
         );
 
-        ~XMaterial() override;
+        ~XMaterial() override = default;
 
         inline const SGPUBindingGroupLayoutResource& GetBindingGroupLayout() const { return _gpuBindingGroupLayout; }
 

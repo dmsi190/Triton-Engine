@@ -22,7 +22,7 @@ namespace triton
 		SGeometryDrawInfo	geometry_draw_info;
 	};
 
-	class XRenderGroup : public iObject
+	class XRenderGroup : public iObject, public CStagingBufferElement
 	{
 		TRITON_OBJECT(XRenderGroup)
 		

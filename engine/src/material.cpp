@@ -24,6 +24,7 @@ triton::XMaterial::XMaterial(
     types::f32 shininess
 ) :
     iObject(mem_alloc, context),
+    CStagingBufferElement(CGraphicsBuffers::GetMaterialBuffer()),
     _diffuseTexture(diffuseTexture.has_value() ? diffuseTexture.value() : nullptr),
     _normalTexture(normalTexture.has_value() ? normalTexture.value() : nullptr),
     _roughnessTexture(roughnessTexture.has_value() ? roughnessTexture.value() : nullptr),
@@ -96,16 +97,9 @@ triton::XMaterial::XMaterial(
     delete texturesToBind;
     delete buffersToBind;
 
-    _buffer_index = CGraphicsBuffers::GetMaterialBuffer()->AcquireStagingIndex();
-
     SetDiffuseColor(diffuseColor);
     SetSpecularColor(specularColor);
     SetShininess(shininess);
-}
-
-triton::XMaterial::~XMaterial()
-{
-    CGraphicsBuffers::GetMaterialBuffer()->ReleaseStagingIndex(_buffer_index);
 }
 
 void triton::XMaterial::SetDiffuseColor(const cVector4& diffuse_color)

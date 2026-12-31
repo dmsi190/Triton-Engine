@@ -6,6 +6,7 @@
 #include "object.hpp"
 #include "gpu_buffer.hpp"
 #include "math.hpp"
+#include "staging_buffer_element.hpp"
 #include "types.hpp"
 
 namespace triton
@@ -22,7 +23,7 @@ namespace triton
         cVector4 far_plane = cVector4(0.0f);
     };
 
-    class XCamera : public iObject
+    class XCamera : public iObject, public CStagingBufferElement
     {
         TRITON_OBJECT(XCamera)
 
@@ -37,7 +38,6 @@ namespace triton
         cMatrix4 _viewProjectionMatrix = cMatrix4(1.0f);
         cVector2 _previousCursorPosition = cVector2(0.0f);
         cVector2 _cursorPosition = cVector2(0.0f);
-        GPUBufferStagingIndex _buffer_index;
 
     public:
         explicit XCamera(
@@ -48,7 +48,7 @@ namespace triton
             types::f32 zFar
         );
 
-        ~XCamera() override;
+        ~XCamera() override = default;
 
         void Bind(XRenderPassGeometry* pass);
 
@@ -76,10 +76,5 @@ namespace triton
         inline void SetEulerAngles(const cVector3& eulerAngles) { _eulerAngles = eulerAngles; }
 
         inline void SetWorldPosition(const cVector3& worldPosition) { _worldPosition = worldPosition; }
-
-        inline GPUBufferStagingIndex GetBufferIndex() const
-        {
-            return _buffer_index;
-        }
     };
 }

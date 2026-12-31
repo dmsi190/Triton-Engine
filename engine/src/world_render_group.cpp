@@ -15,7 +15,9 @@ triton::XRenderGroup::XRenderGroup(
 	const SGeometryView& shared_geometry,
 	XMaterial* shared_material,
 	types::usize max_instance_count
-) : iObject(mem_alloc, context),
+) :
+	iObject(mem_alloc, context),
+	CStagingBufferElement(CGraphicsBuffers::GetRenderGroupBuffer()),
 	_motion_type(motion_type),
 	_camera(camera),
 	_shared_geometry(shared_geometry),
