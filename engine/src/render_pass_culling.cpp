@@ -1,5 +1,6 @@
 // render_pass_culling.cpp
 
+#include <algorithm>
 #include "render_pass_culling.hpp"
 #include "render_command_proxy.hpp"
 #include "context.hpp"
@@ -145,10 +146,35 @@ triton::XRenderPassCulling::~XRenderPassCulling()
 
 void triton::XRenderPassCulling::Render()
 {
+    const usize element_count = _render_groups_to_cull.size();
+
+    if (!element_count)
+        return;
+
+    // TODO: get this values from real limits of Vulkan or any other graphics backend
+    // ||||||||||||||||||||||||||||||||||||||||||||||||||||||||||||||||||||||||||||||
+    // VVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVV
+    const usize max_groups_x = 65535;
+    const usize max_groups_y = 65535;
+    const usize max_groups_z = 65535;
+
+    const usize groups = element_count;
+
+    const usize x = std::min(groups, max_groups_x);
+    const usize remaining_y = (groups + x - 1) / x;
+    const usize y = std::min(remaining_y, max_groups_y);
+    const usize remaining_z = (remaining_y + y - 1) / y;
+    const usize z = remaining_z;
+
+    if (z > max_groups_z)
+        return;
+
+    const cVector3 dispatch_count = cVector3(x, y, z);
+
     CRenderCommandProxy::Dispatch(
         _pipeline,
         _binding_groups,
-        cVector3(1.0f)
+        dispatch_count
     );
 }
 

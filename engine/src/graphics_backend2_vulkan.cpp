@@ -2652,6 +2652,18 @@ void triton::BGraphicsBackend2Vulkan::CheckPhysicalDeviceProperties()
 		"[Vulkan]: Info: max image dimension 3D: " +
 		std::to_string(_physicalDevice.properties.limits.maxImageDimension3D)
 	);
+	Print(
+		"[Vulkan]: Info: max compute work group count 0: " +
+		std::to_string(_physicalDevice.properties.limits.maxComputeWorkGroupCount[0])
+	);
+	Print(
+		"[Vulkan]: Info: max compute work group count 1: " +
+		std::to_string(_physicalDevice.properties.limits.maxComputeWorkGroupCount[1])
+	);
+	Print(
+		"[Vulkan]: Info: max compute work group count 2: " +
+		std::to_string(_physicalDevice.properties.limits.maxComputeWorkGroupCount[2])
+	);
 }
 
 void triton::BGraphicsBackend2Vulkan::CheckPhysicalDeviceFeatures()
