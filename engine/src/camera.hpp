@@ -4,11 +4,23 @@
 
 #include "math.hpp"
 #include "object.hpp"
+#include "gpu_buffer.hpp"
+#include "math.hpp"
 #include "types.hpp"
 
 namespace triton
 {
     class XRenderPassGeometry;
+
+    struct SCameraGPULayout final
+    {
+        cVector4 left_plane = cVector4(0.0f);
+        cVector4 right_plane = cVector4(0.0f);
+        cVector4 bottom_plane = cVector4(0.0f);
+        cVector4 top_plane = cVector4(0.0f);
+        cVector4 near_plane = cVector4(0.0f);
+        cVector4 far_plane = cVector4(0.0f);
+    };
 
     class XCamera : public iObject
     {
@@ -25,12 +37,7 @@ namespace triton
         cMatrix4 _viewProjectionMatrix = cMatrix4(1.0f);
         cVector2 _previousCursorPosition = cVector2(0.0f);
         cVector2 _cursorPosition = cVector2(0.0f);
-        glm::vec4 left_plane;
-        glm::vec4 right_plane;
-        glm::vec4 bottom_plane;
-        glm::vec4 top_plane;
-        glm::vec4 near_plane;
-        glm::vec4 far_plane;
+        GPUBufferStagingIndex _buffer_index;
 
     public:
         explicit XCamera(
@@ -41,7 +48,7 @@ namespace triton
             types::f32 zFar
         );
 
-        ~XCamera() override = default;
+        ~XCamera() override;
 
         void Bind(XRenderPassGeometry* pass);
 
@@ -60,6 +67,8 @@ namespace triton
 
         void Lift(types::f32 value);
 
+        void CalculateFrustum();
+
         inline const cVector3& GetWorldPosition() const { return _worldPosition; }
 
         inline const cMatrix4& GetViewProjectionMatrix() const { return _viewProjectionMatrix; }
@@ -68,14 +77,9 @@ namespace triton
 
         inline void SetWorldPosition(const cVector3& worldPosition) { _worldPosition = worldPosition; }
 
-        struct TGPULayout
+        inline GPUBufferStagingIndex GetBufferIndex() const
         {
-            glm::vec4 left_plane;
-            glm::vec4 right_plane;
-            glm::vec4 bottom_plane;
-            glm::vec4 top_plane;
-            glm::vec4 near_plane;
-            glm::vec4 far_plane;
-        };
+            return _buffer_index;
+        }
     };
 }

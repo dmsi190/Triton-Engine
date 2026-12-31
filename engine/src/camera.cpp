@@ -7,6 +7,7 @@
 #include "thread_guard.hpp"
 #include "input_backend.hpp"
 #include "render_pass_geometry.hpp"
+#include "graphics_buffers.hpp"
 
 using namespace types;
 
@@ -19,7 +20,15 @@ triton::XCamera::XCamera(
 ) : iObject(mem_alloc, context),
     _fov(fov),
     _zNear(zNear),
-    _zFar(zFar) {}
+    _zFar(zFar)
+{
+    _buffer_index = CGraphicsBuffers::GetCameraBuffer()->AcquireStagingIndex();
+}
+
+triton::XCamera::~XCamera()
+{
+    CGraphicsBuffers::GetCameraBuffer()->ReleaseStagingIndex(_buffer_index);
+}
 
 void triton::XCamera::Bind(XRenderPassGeometry* pass)
 {
@@ -103,4 +112,75 @@ void triton::XCamera::Lift(f32 value)
 {
     const cVector3 up = cVector3(0.0f, 1.0f, 0.0f);
     _worldPosition = _worldPosition + up * value;
+}
+
+void triton::XCamera::CalculateFrustum()
+{
+    const cVector4 r0 = _viewProjectionMatrix.GetRow(0);
+    const cVector4 r1 = _viewProjectionMatrix.GetRow(1);
+    const cVector4 r2 = _viewProjectionMatrix.GetRow(2);
+    const cVector4 r3 = _viewProjectionMatrix.GetRow(3);
+
+    cVector4 left_plane(0.0f);
+    left_plane.SetX(r3.GetX() + r0.GetX());
+    left_plane.SetY(r3.GetY() + r0.GetY());
+    left_plane.SetZ(r3.GetZ() + r0.GetZ());
+    left_plane.SetW(r3.GetW() + r0.GetW());
+
+    cVector4 right_plane(0.0f);
+    right_plane.SetX(r3.GetX() - r0.GetX());
+    right_plane.SetY(r3.GetY() - r0.GetY());
+    right_plane.SetZ(r3.GetZ() - r0.GetZ());
+    right_plane.SetW(r3.GetW() - r0.GetW());
+
+    cVector4 bottom_plane(0.0f);
+    bottom_plane.SetX(r3.GetX() + r1.GetX());
+    bottom_plane.SetY(r3.GetY() + r1.GetY());
+    bottom_plane.SetZ(r3.GetZ() + r1.GetZ());
+    bottom_plane.SetW(r3.GetW() + r1.GetW());
+
+    cVector4 top_plane(0.0f);
+    top_plane.SetX(r3.GetX() - r1.GetX());
+    top_plane.SetY(r3.GetY() - r1.GetY());
+    top_plane.SetZ(r3.GetZ() - r1.GetZ());
+    top_plane.SetW(r3.GetW() - r1.GetW());
+
+    cVector4 near_plane(0.0f);
+    near_plane.SetX(r2.GetX());
+    near_plane.SetY(r2.GetY());
+    near_plane.SetZ(r2.GetZ());
+    near_plane.SetW(r2.GetW());
+
+    cVector4 far_plane(0.0f);
+    far_plane.SetX(r3.GetX() - r2.GetX());
+    far_plane.SetY(r3.GetY() - r2.GetY());
+    far_plane.SetZ(r3.GetZ() - r2.GetZ());
+    far_plane.SetW(r3.GetW() - r2.GetW());
+
+    auto NormalizePlane = [](cVector4& plane) {
+        const f32 length = glm::length(glm::vec3(plane.GetX(), plane.GetY(), plane.GetZ()));
+        plane = cVector4(plane.GetX() / length, plane.GetY() / length, plane.GetZ() / length, plane.GetW() / length);
+    };
+    
+    NormalizePlane(left_plane);
+    NormalizePlane(right_plane);
+    NormalizePlane(bottom_plane);
+    NormalizePlane(top_plane);
+    NormalizePlane(near_plane);
+    NormalizePlane(far_plane);
+
+    SCameraGPULayout camera_gpu_layout;
+    camera_gpu_layout.left_plane = left_plane;
+    camera_gpu_layout.right_plane = right_plane;
+    camera_gpu_layout.bottom_plane = bottom_plane;
+    camera_gpu_layout.top_plane = top_plane;
+    camera_gpu_layout.near_plane = near_plane;
+    camera_gpu_layout.far_plane = far_plane;
+
+    CGraphicsBuffers::GetCameraBuffer()->WriteStaging(
+        _buffer_index,
+        0,
+        &camera_gpu_layout,
+        sizeof(SCameraGPULayout)
+    );
 }

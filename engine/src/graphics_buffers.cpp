@@ -120,8 +120,8 @@ void triton::CGraphicsBuffers::Initialize(cContext* context)
     _camera_buffer = CCreator::Create<XGPUBuffer>(
         _context,
         EGPUBufferType::Storage,
-        sizeof(XCamera::TGPULayout),
-        caps.camera_count * sizeof(XCamera::TGPULayout),
+        sizeof(SCameraGPULayout),
+        caps.camera_count * sizeof(SCameraGPULayout),
         8
     );
 

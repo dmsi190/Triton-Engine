@@ -7,6 +7,7 @@
 #define GLM_FORCE_RIGHT_HANDED 
 #include <glm/glm.hpp>
 #include <glm/gtc/matrix_transform.hpp>
+#include <glm/gtc/matrix_access.hpp>
 #include <glm/gtc/quaternion.hpp>
 #include <glm/gtx/quaternion.hpp>
 #include "subsystem.hpp"
@@ -169,6 +170,11 @@ namespace triton
 		inline const glm::mat4& Get() const
 		{
 			return _mat;
+		}
+
+		inline cVector4 GetRow(types::usize row_index) const
+		{
+			return cVector4(glm::row<glm::mat4>(_mat, row_index));
 		}
 	};
 
