@@ -2664,6 +2664,18 @@ void triton::BGraphicsBackend2Vulkan::CheckPhysicalDeviceProperties()
 		"[Vulkan]: Info: max compute work group count 2: " +
 		std::to_string(_physicalDevice.properties.limits.maxComputeWorkGroupCount[2])
 	);
+	Print(
+		"[Vulkan]: Info: max compute work group size 0: " +
+		std::to_string(_physicalDevice.properties.limits.maxComputeWorkGroupSize[0])
+	);
+	Print(
+		"[Vulkan]: Info: max compute work group size 1: " +
+		std::to_string(_physicalDevice.properties.limits.maxComputeWorkGroupSize[1])
+	);
+	Print(
+		"[Vulkan]: Info: max compute work group size 2: " +
+		std::to_string(_physicalDevice.properties.limits.maxComputeWorkGroupSize[2])
+	);
 }
 
 void triton::BGraphicsBackend2Vulkan::CheckPhysicalDeviceFeatures()
