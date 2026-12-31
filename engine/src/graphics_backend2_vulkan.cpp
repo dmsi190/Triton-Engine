@@ -1076,6 +1076,8 @@ triton::SGPUBindingGroupLayoutResource triton::BGraphicsBackend2Vulkan::CreateBi
 			nativeBindings[i].stageFlags |= VK_SHADER_STAGE_VERTEX_BIT;
 		if ((dword)bindings[i].shaderStageMask & (dword)EShaderStageBit::Pixel)
 			nativeBindings[i].stageFlags |= VK_SHADER_STAGE_FRAGMENT_BIT;
+		if ((dword)bindings[i].shaderStageMask & (dword)EShaderStageBit::Compute)
+			nativeBindings[i].stageFlags |= VK_SHADER_STAGE_COMPUTE_BIT;
 	}
 
 	VkDescriptorSetLayoutCreateInfo descriptorSetLayoutInfo = {};
