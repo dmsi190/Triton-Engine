@@ -4,6 +4,7 @@
 #include "world_render_group.hpp"
 #include "graphics_buffers.hpp"
 #include "world_object.hpp"
+#include "camera.hpp"
 
 using namespace types;
 
@@ -44,6 +45,19 @@ triton::XRenderGroup::XRenderGroup(
 	_instances = (SRenderInstance*)_instances_memory.mem;
 
 	std::memset(&_instances[0], 0, instances_buffer_byte_size);
+
+	SRenderGroupGPULayout render_group_gpu_layout;
+	render_group_gpu_layout.camera_index = _camera->GetBufferIndex();
+	render_group_gpu_layout.motion_type = (dword)_motion_type;
+	render_group_gpu_layout.instance_buffer_offset = _instance_buffer_start_offset;
+	render_group_gpu_layout.geometry_draw_info = _shared_geometry.draw_info;
+
+	_buffer->WriteStaging(
+		_buffer_index,
+		0,
+		&render_group_gpu_layout,
+		sizeof(SRenderGroupGPULayout)
+	);
 }
 
 triton::XRenderGroup::~XRenderGroup()
