@@ -10,6 +10,7 @@
 #include "geometry_storage.hpp"
 #include "creator.hpp"
 #include "model.hpp"
+#include "render_pass_culling.hpp"
 #include "render_pass_geometry.hpp"
 #include "world_object.hpp"
 
@@ -47,9 +48,6 @@ public:
             model1->GetIndexCount()
         );
 
-        XRenderPassGeometry* geom_render_pass =
-            _context->GetSubsystem<XGraphics>()->GetOpaqueRigidPass();
-
         const usize k_grid_size = 16;
         const usize k_grid_step = 32;
 
@@ -62,7 +60,8 @@ public:
             k_grid_size * k_grid_size * k_grid_size
         );
 
-        geom_render_pass->AddRenderGroup(render_group1);
+        _context->GetSubsystem<XGraphics>()->GetCullingPass()->UpdateRenderGroups({ render_group1 });
+        _context->GetSubsystem<XGraphics>()->GetOpaqueRigidPass()->AddRenderGroup(render_group1);
 
         for (s32 x = 0; x < k_grid_size; x++)
         {

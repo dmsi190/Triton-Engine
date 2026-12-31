@@ -9,7 +9,7 @@ namespace triton
 {
 	class cContext;
 
-	using GPUBufferStagingIndex = types::usize;
+	using GPUBufferStagingIndex = types::u32;
 
 	struct SGPUBufferFrame
 	{

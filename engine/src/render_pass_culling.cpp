@@ -9,6 +9,7 @@
 #include "creator.hpp"
 #include "gpu_buffer.hpp"
 #include "shader.hpp"
+#include "world_render_group.hpp"
 
 using namespace types;
 
@@ -149,4 +150,21 @@ void triton::XRenderPassCulling::Render()
         _binding_groups,
         cVector3(1.0f)
     );
+}
+
+void triton::XRenderPassCulling::UpdateRenderGroups(const std::vector<XRenderGroup*>& render_groups_to_cull)
+{
+    _render_groups_to_cull = render_groups_to_cull;
+
+    for (usize i = 0; i < _render_groups_to_cull.size(); ++i)
+    {
+        const u32 buffer_index = _render_groups_to_cull.at(i)->GetBufferIndex();
+
+        CGraphicsBuffers::GetRenderGroupToCullMainBuffer()->WriteStaging(
+            i,
+            0,
+            &buffer_index,
+            sizeof(u32)
+        );
+    }
 }

@@ -11,6 +11,8 @@
 
 namespace triton
 {
+    class XRenderGroup;
+
     class XRenderPassCulling : public IRenderPass
     {
         TRITON_OBJECT(XRenderPassCulling)
@@ -18,6 +20,7 @@ namespace triton
         SGPUBindingGroupLayoutResource                  _binding_group_layout;
         std::vector<SGPUBindingGroupResource>           _binding_groups;
         SGPUPipelineResource                            _pipeline;
+        std::vector<XRenderGroup*>                      _render_groups_to_cull;
 
     public:
         explicit XRenderPassCulling(const SMemAlloc& mem_alloc, cContext* context, XShader* shader);
@@ -25,5 +28,7 @@ namespace triton
         ~XRenderPassCulling() override;
 
         void Render() override;
+
+        void UpdateRenderGroups(const std::vector<XRenderGroup*>& render_groups_to_cull);
     };
 }
