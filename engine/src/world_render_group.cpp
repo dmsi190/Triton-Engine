@@ -29,10 +29,10 @@ triton::XRenderGroup::XRenderGroup(
 
 	if (_motion_type == ERenderInstanceMotionType::Static)
 		_instance_buffer_frame =
-			CGraphicsBuffers::GetStaticInstanceBuffer()->AcquireFreeStagingFrame(_max_instance_count);
+			CGraphicsBuffers::GetStaticInstanceBuffer()->AcquireStagingFrame(_max_instance_count);
 	else if (_motion_type == ERenderInstanceMotionType::Dynamic)
 		_instance_buffer_frame =
-			CGraphicsBuffers::GetDynamicInstanceBuffer()->AcquireFreeStagingFrame(_max_instance_count);
+			CGraphicsBuffers::GetDynamicInstanceBuffer()->AcquireStagingFrame(_max_instance_count);
 
 	_instance_buffer_start_offset = _instance_buffer_frame.begin_index;
 

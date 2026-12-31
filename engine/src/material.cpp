@@ -96,7 +96,7 @@ triton::XMaterial::XMaterial(
     delete texturesToBind;
     delete buffersToBind;
 
-    _buffer_index = CGraphicsBuffers::GetMaterialBuffer()->AcquireFreeStagingIndex();
+    _buffer_index = CGraphicsBuffers::GetMaterialBuffer()->AcquireStagingIndex();
 
     SetDiffuseColor(diffuseColor);
     SetSpecularColor(specularColor);

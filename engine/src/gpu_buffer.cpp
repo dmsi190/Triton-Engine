@@ -49,7 +49,7 @@ void triton::XGPUBuffer::Write(usize offset, const u8* data, usize byte_size)
     CRenderCommandProxy::WriteBuffer(_gpu_buffer, offset, data, byte_size);
 }
 
-triton::GPUBufferStagingIndex triton::XGPUBuffer::AcquireFreeStagingIndex()
+triton::GPUBufferStagingIndex triton::XGPUBuffer::AcquireStagingIndex()
 {
     for (usize i = 0; i < _staging_element_count; ++i)
     {
@@ -70,7 +70,7 @@ triton::GPUBufferStagingIndex triton::XGPUBuffer::AcquireFreeStagingIndex()
     return (GPUBufferStagingIndex)old_staging_element_count;
 }
 
-triton::SGPUBufferFrame triton::XGPUBuffer::AcquireFreeStagingFrame(usize count)
+triton::SGPUBufferFrame triton::XGPUBuffer::AcquireStagingFrame(usize count)
 {
     if (!count)
         return {};
