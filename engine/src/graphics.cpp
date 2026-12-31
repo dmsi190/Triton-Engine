@@ -509,6 +509,7 @@ triton::XGraphics::~XGraphics()
 
 void triton::XGraphics::FlushBuffers()
 {
+    CGraphicsBuffers::GetCameraBuffer()->Flush();
     CGraphicsBuffers::GetStaticInstanceBuffer()->Flush();
     CGraphicsBuffers::GetMaterialBuffer()->Flush();
 }
