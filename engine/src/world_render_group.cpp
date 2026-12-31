@@ -89,7 +89,7 @@ triton::SRenderInstance* triton::XRenderGroup::AddInstance(XWorldObject* connect
 
 	_buffer->WriteStaging(
 		_buffer_index,
-		offsetof(SRenderGroupGPULayout, instance_count),
+		offsetof(SRenderGroupGPULayout, geometry_draw_info) + offsetof(SGeometryDrawInfo, instance_count),
 		&instance_count32,
 		sizeof(u32)
 	);
@@ -126,7 +126,7 @@ void triton::XRenderGroup::RemoveInstance(SRenderInstance* instance)
 
 	_buffer->WriteStaging(
 		_buffer_index,
-		offsetof(SRenderGroupGPULayout, instance_count),
+		offsetof(SRenderGroupGPULayout, geometry_draw_info) + offsetof(SGeometryDrawInfo, instance_count),
 		&instance_count32,
 		sizeof(u32)
 	);

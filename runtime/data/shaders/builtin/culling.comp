@@ -26,11 +26,7 @@ struct RenderGroup
     int camera_index;
 	uint motion_type;
 	uint instance_buffer_offset;
-    uint instance_count;
-	uint geometry_index_count;
-	uint geometry_index_element_offset;
-	uint geometry_vertex_element_offset;
-	uint geometry_instance_offset;
+	DrawCommand draw_command_info;
 };
 
 struct Instance
@@ -108,7 +104,7 @@ void main()
         render_group_buffer.groups[ render_group_to_cull_main_buffer.indices[ render_group_id ] ];
 
     const uint instance_count_per_thread =
-        uint(ceil(float(render_group.instance_count) / float(max_instance_count_per_workgroup)));
+        uint(ceil(float(render_group.draw_command_info.instance_count) / float(max_instance_count_per_workgroup)));
 
     const uint local_instance_id =
         gl_LocalInvocationID.x +
@@ -122,7 +118,14 @@ void main()
     {
         const uint real_instance_id = first_instance_id + i;
 
-        if (real_instance_id >= render_group.instance_count)
+        if (real_instance_id >= render_group.draw_command_info.instance_count)
             break;
     }
+
+    draw_command_main_buffer.command_count = 1;
+    draw_command_main_buffer.commands[0].index_count = render_group.draw_command_info.index_count;
+    draw_command_main_buffer.commands[0].instance_count = render_group.draw_command_info.instance_count;
+    draw_command_main_buffer.commands[0].first_index = render_group.draw_command_info.first_index;
+    draw_command_main_buffer.commands[0].vertex_offset = render_group.draw_command_info.vertex_offset;
+    draw_command_main_buffer.commands[0].first_instance = render_group.draw_command_info.first_instance;
 }

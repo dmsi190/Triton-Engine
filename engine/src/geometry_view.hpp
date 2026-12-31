@@ -8,6 +8,7 @@ namespace triton
 	struct SGeometryDrawInfo final
 	{
 		types::u32 index_count;
+		types::u32 instance_count;
 		types::u32 index_element_offset;
 		types::s32 vertex_element_offset;
 		types::u32 instance_offset;
