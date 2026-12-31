@@ -35,6 +35,8 @@ std::optional<triton::SGeometryView> triton::XGeometryStorage::Store(
         geometry.draw_info.index_count = index_count;
         geometry.draw_info.vertex_element_offset = vertex_element_offset;
         geometry.draw_info.index_element_offset = index_element_offset;
+        geometry.draw_info.instance_count = 0;
+        geometry.draw_info.instance_offset = 0;
         geometry.vertices = vertices;
         geometry.indices = indices;
         geometry.format = format;

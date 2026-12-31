@@ -2,7 +2,6 @@
 
 #include "graphics_buffers.hpp"
 #include "render_command_proxy.hpp"
-#include "render_indirect_draw_command_struct.hpp"
 #include "context.hpp"
 #include "engine.hpp"
 #include "application.hpp"
@@ -72,16 +71,16 @@ void triton::CGraphicsBuffers::Initialize(cContext* context)
     _draw_command_main_buffer = CCreator::Create<XGPUBuffer>(
         _context,
         (EGPUBufferType)((dword)EGPUBufferType::Storage | (dword)EGPUBufferType::Indirect),
-        sizeof(SRenderIndirectDrawCommand),
-        sizeof(u32) + caps.render_group_count * sizeof(SRenderIndirectDrawCommand),
+        sizeof(SGeometryDrawInfo),
+        sizeof(u32) + caps.render_group_count * sizeof(SGeometryDrawInfo),
         2
     );
 
     _draw_command_shadow_buffer = CCreator::Create<XGPUBuffer>(
         _context,
         (EGPUBufferType)((dword)EGPUBufferType::Storage | (dword)EGPUBufferType::Indirect),
-        sizeof(SRenderIndirectDrawCommand),
-        sizeof(u32) + caps.render_group_count * sizeof(SRenderIndirectDrawCommand),
+        sizeof(SGeometryDrawInfo),
+        sizeof(u32) + caps.render_group_count * sizeof(SGeometryDrawInfo),
         3
     );
 

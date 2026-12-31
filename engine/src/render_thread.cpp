@@ -14,6 +14,7 @@
 #include "render_native_draw_command_info_struct.hpp"
 #include "render_instance_motion_type.hpp"
 #include "texture_format.hpp"
+#include "graphics_backend2_vulkan.hpp"
 
 using namespace types;
 
@@ -471,6 +472,18 @@ void triton::XRenderThread::ExecuteCommands(
 					*(SGPUPipelineResource*)cmd._args._argA,
 					*(const std::vector<SGPUBindingGroupResource>*)cmd._args._argB,
 					cVector3(cmd._args._argC, cmd._args._argD, cmd._args._argE)
+				);
+				break;
+			}
+			case ERenderCommand::ExecuteBufferBarrier:
+			{
+				((BGraphicsBackend2Vulkan*)gfxBackend)->ExecuteBufferBarrier(
+					ERenderCommandBufferType::Main,
+					*(SGPUBufferResource*)cmd._args._argA,
+					(ERenderPipelineStageBit)cmd._args._argB,
+					(ERenderPipelineStageBit)cmd._args._argC,
+					(ERenderResourceAccessBit)cmd._args._argD,
+					(ERenderResourceAccessBit)cmd._args._argE
 				);
 				break;
 			}

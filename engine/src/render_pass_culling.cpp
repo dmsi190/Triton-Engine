@@ -5,7 +5,6 @@
 #include "render_command_proxy.hpp"
 #include "context.hpp"
 #include "application.hpp"
-#include "render_indirect_draw_command_struct.hpp"
 #include "graphics_buffers.hpp"
 #include "creator.hpp"
 #include "gpu_buffer.hpp"
@@ -175,6 +174,14 @@ void triton::XRenderPassCulling::Render()
         _pipeline,
         _binding_groups,
         dispatch_count
+    );
+
+    CRenderCommandProxy::ExecuteBufferBarrier(
+        CGraphicsBuffers::GetDrawCommandMainBuffer()->GetGPUResource(),
+        ERenderPipelineStageBit::Compute,
+        ERenderPipelineStageBit::DrawIndirect,
+        ERenderResourceAccessBit::ShaderWrite,
+        ERenderResourceAccessBit::IndirectCommandRead
     );
 }
 

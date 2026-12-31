@@ -23,7 +23,7 @@ struct Camera
 
 struct RenderGroup
 {
-    int camera_index;
+    uint camera_index;
 	uint motion_type;
 	uint instance_buffer_offset;
 	DrawCommand draw_command_info;

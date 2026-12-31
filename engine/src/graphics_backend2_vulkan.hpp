@@ -196,6 +196,14 @@ namespace triton
 			ERenderResourceAccessBit dst_access_mask
 		);
 
+		void ExecuteMemoryBarrier(
+			ERenderCommandBufferType command_buffer,
+			ERenderPipelineStageBit src_stage_mask,
+			ERenderPipelineStageBit dst_stage_mask,
+			ERenderResourceAccessBit src_access_mask,
+			ERenderResourceAccessBit dst_access_mask
+		);
+
 		void CopyBufferToImage(
 			ERenderCommandBufferType command_buffer,
 			const SGPUBufferResource& buffer,

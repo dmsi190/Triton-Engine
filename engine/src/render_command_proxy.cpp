@@ -355,3 +355,21 @@ void triton::CRenderCommandProxy::ReleaseSwapchainResources()
         GetSynchronization()->
         WaitForRenderCommandResult<void*>();
 }
+
+void triton::CRenderCommandProxy::ExecuteBufferBarrier(
+    const SGPUBufferResource& buffer,
+    ERenderPipelineStageBit src_stage,
+    ERenderPipelineStageBit dst_stage,
+    ERenderResourceAccessBit src_access,
+    ERenderResourceAccessBit dst_access
+)
+{
+    _context->GetSubsystem<XEngine>()->GetRenderCommandRecorder()->PushCommand(SRenderCommand(
+        ERenderCommand::ExecuteBufferBarrier,
+        (cpuword)&buffer,
+        (cpuword)src_stage,
+        (cpuword)dst_stage,
+        (cpuword)src_access,
+        (cpuword)dst_access
+    ));
+}

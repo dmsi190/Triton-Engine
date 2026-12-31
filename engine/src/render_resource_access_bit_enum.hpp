@@ -12,6 +12,7 @@ namespace triton
 		IndexRead = 1,
 		ShaderRead = 2,
 		ShaderWrite = 4,
-		TransferWrite = 8
+		TransferWrite = 8,
+		IndirectCommandRead = 16
 	};
 }

@@ -14,6 +14,7 @@ namespace triton
 		Vertex = 4,
 		Pixel = 8,
 		Compute = 16,
-		Transfer = 32
+		Transfer = 32,
+		DrawIndirect = 64
 	};
 }

@@ -9,7 +9,7 @@ namespace triton
 	enum class ERenderCommandBufferType : types::dword
 	{
 		Unknown,
-		Frame,
-		Staging
+		Main,
+		Secondary
 	};
 }

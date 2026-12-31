@@ -20,6 +20,9 @@
 #include "render_resource_usage_enum.hpp"
 #include "vertex_buffer_format.hpp"
 #include "object.hpp"
+#include "render_command_buffer_type_enum.hpp"
+#include "render_pipeline_stage_bit_enum.hpp"
+#include "render_resource_access_bit_enum.hpp"
 
 namespace triton
 {
@@ -116,5 +119,13 @@ namespace triton
 		static void FinalizeSwapchain(const SGPUTextureResource& present_texture);
 
 		static void ReleaseSwapchainResources();
+
+		static void ExecuteBufferBarrier(
+			const SGPUBufferResource& buffer,
+			ERenderPipelineStageBit src_stage,
+			ERenderPipelineStageBit dst_stage,
+			ERenderResourceAccessBit src_access,
+			ERenderResourceAccessBit dst_access
+		);
 	};
 }

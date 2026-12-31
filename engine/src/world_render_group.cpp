@@ -47,7 +47,7 @@ triton::XRenderGroup::XRenderGroup(
 
 	std::memset(&_instances[0], 0, instances_buffer_byte_size);
 
-	SRenderGroupGPULayout render_group_gpu_layout;
+	SRenderGroupGPULayout render_group_gpu_layout = {};
 	render_group_gpu_layout.camera_index = _camera->GetBufferIndex();
 	render_group_gpu_layout.motion_type = (dword)_motion_type;
 	render_group_gpu_layout.instance_buffer_offset = _instance_buffer_start_offset;

@@ -17,6 +17,9 @@
 #include "vertex.hpp"
 #include "engine.hpp"
 #include "application.hpp"
+#include "graphics_buffers.hpp"
+#include "gpu_buffer.hpp"
+#include "geometry_view.hpp"
 
 using namespace types;
 
@@ -324,11 +327,11 @@ void triton::BGraphicsBackend2Vulkan::WriteTexture(
 	ERenderImageAspectBit aspect_mask = TextureFormatToAspect(texture.format);
 
 	{
-		ResetCommandBuffer(ERenderCommandBufferType::Staging, ERenderCommandBufferResetOption::Clear);
-		ResetCommandBuffer(ERenderCommandBufferType::Staging, ERenderCommandBufferResetOption::Begin);
+		ResetCommandBuffer(ERenderCommandBufferType::Secondary, ERenderCommandBufferResetOption::Clear);
+		ResetCommandBuffer(ERenderCommandBufferType::Secondary, ERenderCommandBufferResetOption::Begin);
 
 		ExecuteImageBarrier(
-			ERenderCommandBufferType::Staging,
+			ERenderCommandBufferType::Secondary,
 			texture,
 			(ERenderPipelineStageBit)((dword)ERenderPipelineStageBit::Pixel | (dword)ERenderPipelineStageBit::Compute),
 			ERenderPipelineStageBit::Transfer,
@@ -339,10 +342,10 @@ void triton::BGraphicsBackend2Vulkan::WriteTexture(
 			ERenderImageLayout::TransferDst
 		);
 
-		ResetCommandBuffer(ERenderCommandBufferType::Staging, ERenderCommandBufferResetOption::End);
-		ResetFence(ERenderCommandBufferType::Staging);
-		SubmitCommands(ERenderCommandBufferType::Staging);
-		WaitForFence(ERenderCommandBufferType::Staging);
+		ResetCommandBuffer(ERenderCommandBufferType::Secondary, ERenderCommandBufferResetOption::End);
+		ResetFence(ERenderCommandBufferType::Secondary);
+		SubmitCommands(ERenderCommandBufferType::Secondary);
+		WaitForFence(ERenderCommandBufferType::Secondary);
 	}
 
 	{
@@ -409,11 +412,11 @@ void triton::BGraphicsBackend2Vulkan::WriteTexture(
 			const cVector3 image_offset = cVector3(0, cur_row, 0);
 			const cVector3 rect_size = cVector3(row_width, rows_to_write, 1);
 
-			ResetCommandBuffer(ERenderCommandBufferType::Staging, ERenderCommandBufferResetOption::Clear);
-			ResetCommandBuffer(ERenderCommandBufferType::Staging, ERenderCommandBufferResetOption::Begin);
+			ResetCommandBuffer(ERenderCommandBufferType::Secondary, ERenderCommandBufferResetOption::Clear);
+			ResetCommandBuffer(ERenderCommandBufferType::Secondary, ERenderCommandBufferResetOption::Begin);
 
 			CopyBufferToImage(
-				ERenderCommandBufferType::Staging,
+				ERenderCommandBufferType::Secondary,
 				_staging_buffer,
 				texture,
 				aspect_mask,
@@ -421,21 +424,21 @@ void triton::BGraphicsBackend2Vulkan::WriteTexture(
 				rect_size
 			);
 
-			ResetCommandBuffer(ERenderCommandBufferType::Staging, ERenderCommandBufferResetOption::End);
-			ResetFence(ERenderCommandBufferType::Staging);
-			SubmitCommands(ERenderCommandBufferType::Staging);
-			WaitForFence(ERenderCommandBufferType::Staging);
+			ResetCommandBuffer(ERenderCommandBufferType::Secondary, ERenderCommandBufferResetOption::End);
+			ResetFence(ERenderCommandBufferType::Secondary);
+			SubmitCommands(ERenderCommandBufferType::Secondary);
+			WaitForFence(ERenderCommandBufferType::Secondary);
 			
 			cur_row += rows_to_write;
 		}
 	}
 
 	{
-		ResetCommandBuffer(ERenderCommandBufferType::Staging, ERenderCommandBufferResetOption::Clear);
-		ResetCommandBuffer(ERenderCommandBufferType::Staging, ERenderCommandBufferResetOption::Begin);
+		ResetCommandBuffer(ERenderCommandBufferType::Secondary, ERenderCommandBufferResetOption::Clear);
+		ResetCommandBuffer(ERenderCommandBufferType::Secondary, ERenderCommandBufferResetOption::Begin);
 
 		ExecuteImageBarrier(
-			ERenderCommandBufferType::Staging,
+			ERenderCommandBufferType::Secondary,
 			texture,
 			ERenderPipelineStageBit::Transfer,
 			(ERenderPipelineStageBit)((dword)ERenderPipelineStageBit::Pixel | (dword)ERenderPipelineStageBit::Compute),
@@ -446,10 +449,10 @@ void triton::BGraphicsBackend2Vulkan::WriteTexture(
 			ERenderImageLayout::ShaderRead
 		);
 
-		ResetCommandBuffer(ERenderCommandBufferType::Staging, ERenderCommandBufferResetOption::End);
-		ResetFence(ERenderCommandBufferType::Staging);
-		SubmitCommands(ERenderCommandBufferType::Staging);
-		WaitForFence(ERenderCommandBufferType::Staging);
+		ResetCommandBuffer(ERenderCommandBufferType::Secondary, ERenderCommandBufferResetOption::End);
+		ResetFence(ERenderCommandBufferType::Secondary);
+		SubmitCommands(ERenderCommandBufferType::Secondary);
+		WaitForFence(ERenderCommandBufferType::Secondary);
 	}
 }
 
@@ -561,11 +564,11 @@ void triton::BGraphicsBackend2Vulkan::WriteBuffer(
 		return;
 
 	{
-		ResetCommandBuffer(ERenderCommandBufferType::Staging, ERenderCommandBufferResetOption::Clear);
-		ResetCommandBuffer(ERenderCommandBufferType::Staging, ERenderCommandBufferResetOption::Begin);
+		ResetCommandBuffer(ERenderCommandBufferType::Secondary, ERenderCommandBufferResetOption::Clear);
+		ResetCommandBuffer(ERenderCommandBufferType::Secondary, ERenderCommandBufferResetOption::Begin);
 
 		ExecuteBufferBarrier(
-			ERenderCommandBufferType::Staging,
+			ERenderCommandBufferType::Secondary,
 			buffer,
 			(ERenderPipelineStageBit)(
 				(dword)ERenderPipelineStageBit::VertexInput |
@@ -582,10 +585,10 @@ void triton::BGraphicsBackend2Vulkan::WriteBuffer(
 			ERenderResourceAccessBit::TransferWrite
 		);
 
-		ResetCommandBuffer(ERenderCommandBufferType::Staging, ERenderCommandBufferResetOption::End);
-		ResetFence(ERenderCommandBufferType::Staging);
-		SubmitCommands(ERenderCommandBufferType::Staging);
-		WaitForFence(ERenderCommandBufferType::Staging);
+		ResetCommandBuffer(ERenderCommandBufferType::Secondary, ERenderCommandBufferResetOption::End);
+		ResetFence(ERenderCommandBufferType::Secondary);
+		SubmitCommands(ERenderCommandBufferType::Secondary);
+		WaitForFence(ERenderCommandBufferType::Secondary);
 	}
 
 	{
@@ -619,11 +622,11 @@ void triton::BGraphicsBackend2Vulkan::WriteBuffer(
 
 			vkUnmapMemory(_logicalDevice.device, staging_memory);
 
-			ResetCommandBuffer(ERenderCommandBufferType::Staging, ERenderCommandBufferResetOption::Clear);
-			ResetCommandBuffer(ERenderCommandBufferType::Staging, ERenderCommandBufferResetOption::Begin);
+			ResetCommandBuffer(ERenderCommandBufferType::Secondary, ERenderCommandBufferResetOption::Clear);
+			ResetCommandBuffer(ERenderCommandBufferType::Secondary, ERenderCommandBufferResetOption::Begin);
 
 			CopyBufferToBuffer(
-				ERenderCommandBufferType::Staging,
+				ERenderCommandBufferType::Secondary,
 				_staging_buffer,
 				buffer,
 				0,
@@ -631,21 +634,21 @@ void triton::BGraphicsBackend2Vulkan::WriteBuffer(
 				bytes_to_write
 			);
 
-			ResetCommandBuffer(ERenderCommandBufferType::Staging, ERenderCommandBufferResetOption::End);
-			ResetFence(ERenderCommandBufferType::Staging);
-			SubmitCommands(ERenderCommandBufferType::Staging);
-			WaitForFence(ERenderCommandBufferType::Staging);
+			ResetCommandBuffer(ERenderCommandBufferType::Secondary, ERenderCommandBufferResetOption::End);
+			ResetFence(ERenderCommandBufferType::Secondary);
+			SubmitCommands(ERenderCommandBufferType::Secondary);
+			WaitForFence(ERenderCommandBufferType::Secondary);
 
 			cur_pos += bytes_to_write;
 		}
 	}
 
 	{
-		ResetCommandBuffer(ERenderCommandBufferType::Staging, ERenderCommandBufferResetOption::Clear);
-		ResetCommandBuffer(ERenderCommandBufferType::Staging, ERenderCommandBufferResetOption::Begin);
+		ResetCommandBuffer(ERenderCommandBufferType::Secondary, ERenderCommandBufferResetOption::Clear);
+		ResetCommandBuffer(ERenderCommandBufferType::Secondary, ERenderCommandBufferResetOption::Begin);
 
 		ExecuteBufferBarrier(
-			ERenderCommandBufferType::Staging,
+			ERenderCommandBufferType::Secondary,
 			buffer,
 			ERenderPipelineStageBit::Transfer,
 			(ERenderPipelineStageBit)(
@@ -662,10 +665,10 @@ void triton::BGraphicsBackend2Vulkan::WriteBuffer(
 			)
 		);
 
-		ResetCommandBuffer(ERenderCommandBufferType::Staging, ERenderCommandBufferResetOption::End);
-		ResetFence(ERenderCommandBufferType::Staging);
-		SubmitCommands(ERenderCommandBufferType::Staging);
-		WaitForFence(ERenderCommandBufferType::Staging);
+		ResetCommandBuffer(ERenderCommandBufferType::Secondary, ERenderCommandBufferResetOption::End);
+		ResetFence(ERenderCommandBufferType::Secondary);
+		SubmitCommands(ERenderCommandBufferType::Secondary);
+		WaitForFence(ERenderCommandBufferType::Secondary);
 	}
 }
 
@@ -1723,9 +1726,9 @@ void triton::BGraphicsBackend2Vulkan::ResetCommandBuffer(
 {
 	VkCommandBuffer cmd_buff = VK_NULL_HANDLE;
 
-	if (command_buffer == ERenderCommandBufferType::Frame)
+	if (command_buffer == ERenderCommandBufferType::Main)
 		cmd_buff = _frameCommandBuffers[_currentFrame];
-	else if (command_buffer == ERenderCommandBufferType::Staging)
+	else if (command_buffer == ERenderCommandBufferType::Secondary)
 		cmd_buff = _stagingCommandBuffers[_currentFrame];
 
 	if (reset_option == ERenderCommandBufferResetOption::Clear)
@@ -1824,13 +1827,14 @@ void triton::BGraphicsBackend2Vulkan::AddCommandToBuffer(
 			&drawInfo.instanceMotionType
 		);
 
-		vkCmdDrawIndexed(
+		vkCmdDrawIndexedIndirectCount(
 			_frameCommandBuffers[_currentFrame],
-			drawInfo.indexCount,
-			drawInfo.instanceCount,
-			drawInfo.firstIndex,
-			drawInfo.baseVertex,
-			drawInfo.firstInstance
+			(VkBuffer)CGraphicsBuffers::GetDrawCommandMainBuffer()->GetGPUResource().instance,
+			sizeof(u32),
+			(VkBuffer)CGraphicsBuffers::GetDrawCommandMainBuffer()->GetGPUResource().instance,
+			0,
+			_context->GetSubsystem<XEngine>()->GetApplication()->GetCapabilities().render_group_count,
+			sizeof(SGeometryDrawInfo)
 		);
 	}
 	else if (command == ENativeRenderCommand::EndRenderPass)
@@ -1936,8 +1940,8 @@ void triton::BGraphicsBackend2Vulkan::BeginFrame()
 		UINT64_MAX
 	);
 
-	ResetCommandBuffer(ERenderCommandBufferType::Frame, ERenderCommandBufferResetOption::Clear);
-	ResetCommandBuffer(ERenderCommandBufferType::Frame, ERenderCommandBufferResetOption::Begin);
+	ResetCommandBuffer(ERenderCommandBufferType::Main, ERenderCommandBufferResetOption::Clear);
+	ResetCommandBuffer(ERenderCommandBufferType::Main, ERenderCommandBufferResetOption::Begin);
 }
 
 void triton::BGraphicsBackend2Vulkan::EndFrame()
@@ -2020,7 +2024,7 @@ void triton::BGraphicsBackend2Vulkan::EndFrame()
 		_frameCommandBuffers[_currentFrame]
 	);
 
-	ResetCommandBuffer(ERenderCommandBufferType::Frame, ERenderCommandBufferResetOption::End);
+	ResetCommandBuffer(ERenderCommandBufferType::Main, ERenderCommandBufferResetOption::End);
 
 	VkPipelineStageFlags waitStage = VK_PIPELINE_STAGE_COLOR_ATTACHMENT_OUTPUT_BIT;
 
@@ -2103,9 +2107,9 @@ void triton::BGraphicsBackend2Vulkan::ExecuteImageBarrier(
 
 	VkCommandBuffer cmd_buff = VK_NULL_HANDLE;
 
-	if (command_buffer == ERenderCommandBufferType::Frame)
+	if (command_buffer == ERenderCommandBufferType::Main)
 		cmd_buff = _frameCommandBuffers[_currentFrame];
-	else if (command_buffer == ERenderCommandBufferType::Staging)
+	else if (command_buffer == ERenderCommandBufferType::Secondary)
 		cmd_buff = _stagingCommandBuffers[_currentFrame];
 
 	vkCmdPipelineBarrier(
@@ -2148,9 +2152,9 @@ void triton::BGraphicsBackend2Vulkan::ExecuteBufferBarrier(
 
 	VkCommandBuffer cmd_buff = VK_NULL_HANDLE;
 
-	if (command_buffer == ERenderCommandBufferType::Frame)
+	if (command_buffer == ERenderCommandBufferType::Main)
 		cmd_buff = _frameCommandBuffers[_currentFrame];
-	else if (command_buffer == ERenderCommandBufferType::Staging)
+	else if (command_buffer == ERenderCommandBufferType::Secondary)
 		cmd_buff = _stagingCommandBuffers[_currentFrame];
 
 	vkCmdPipelineBarrier(
@@ -2162,6 +2166,45 @@ void triton::BGraphicsBackend2Vulkan::ExecuteBufferBarrier(
 		nullptr,
 		1,
 		&barrier,
+		0,
+		nullptr
+	);
+}
+
+void triton::BGraphicsBackend2Vulkan::ExecuteMemoryBarrier(
+	ERenderCommandBufferType command_buffer,
+	ERenderPipelineStageBit src_stage_mask,
+	ERenderPipelineStageBit dst_stage_mask,
+	ERenderResourceAccessBit src_access_mask,
+	ERenderResourceAccessBit dst_access_mask
+)
+{
+	VkPipelineStageFlags native_src_stage_mask = PipelineStageToNative(src_stage_mask);
+	VkPipelineStageFlags native_dst_stage_mask = PipelineStageToNative(dst_stage_mask);
+	VkAccessFlags native_src_access_mask = AccessToNative(src_access_mask);
+	VkAccessFlags native_dst_access_mask = AccessToNative(dst_access_mask);
+
+	VkMemoryBarrier barrier = {};
+	barrier.sType = VK_STRUCTURE_TYPE_MEMORY_BARRIER;
+	barrier.srcAccessMask = native_src_access_mask;
+	barrier.dstAccessMask = native_dst_access_mask;
+
+	VkCommandBuffer cmd_buff = VK_NULL_HANDLE;
+
+	if (command_buffer == ERenderCommandBufferType::Main)
+		cmd_buff = _frameCommandBuffers[_currentFrame];
+	else if (command_buffer == ERenderCommandBufferType::Secondary)
+		cmd_buff = _stagingCommandBuffers[_currentFrame];
+
+	vkCmdPipelineBarrier(
+		cmd_buff,
+		native_src_stage_mask,
+		native_dst_stage_mask,
+		0,
+		1,
+		&barrier,
+		0,
+		nullptr,
 		0,
 		nullptr
 	);
@@ -2203,9 +2246,9 @@ void triton::BGraphicsBackend2Vulkan::CopyBufferToImage(
 
 	VkCommandBuffer cmd_buff = VK_NULL_HANDLE;
 
-	if (command_buffer == ERenderCommandBufferType::Frame)
+	if (command_buffer == ERenderCommandBufferType::Main)
 		cmd_buff = _frameCommandBuffers[_currentFrame];
-	else if (command_buffer == ERenderCommandBufferType::Staging)
+	else if (command_buffer == ERenderCommandBufferType::Secondary)
 		cmd_buff = _stagingCommandBuffers[_currentFrame];
 
 	vkCmdCopyBufferToImage(
@@ -2234,9 +2277,9 @@ void triton::BGraphicsBackend2Vulkan::CopyBufferToBuffer(
 
 	VkCommandBuffer cmd_buff = VK_NULL_HANDLE;
 
-	if (command_buffer == ERenderCommandBufferType::Frame)
+	if (command_buffer == ERenderCommandBufferType::Main)
 		cmd_buff = _frameCommandBuffers[_currentFrame];
-	else if (command_buffer == ERenderCommandBufferType::Staging)
+	else if (command_buffer == ERenderCommandBufferType::Secondary)
 		cmd_buff = _stagingCommandBuffers[_currentFrame];
 
 	vkCmdCopyBuffer(
@@ -2253,12 +2296,12 @@ void triton::BGraphicsBackend2Vulkan::SubmitCommands(ERenderCommandBufferType co
 	VkCommandBuffer cmd_buff = VK_NULL_HANDLE;
 	VkFence fence = VK_NULL_HANDLE;
 
-	if (command_buffer == ERenderCommandBufferType::Frame)
+	if (command_buffer == ERenderCommandBufferType::Main)
 	{
 		cmd_buff = _frameCommandBuffers[_currentFrame];
 		fence = _swapchainFences[_currentFrame].fence;
 	}
-	else if (command_buffer == ERenderCommandBufferType::Staging)
+	else if (command_buffer == ERenderCommandBufferType::Secondary)
 	{
 		cmd_buff = _stagingCommandBuffers[_currentFrame];
 		fence = _stagingFences[_currentFrame].fence;
@@ -2291,9 +2334,9 @@ void triton::BGraphicsBackend2Vulkan::WaitForFence(ERenderCommandBufferType comm
 {
 	VkFence fence = VK_NULL_HANDLE;
 
-	if (command_buffer == ERenderCommandBufferType::Frame)
+	if (command_buffer == ERenderCommandBufferType::Main)
 		fence = _swapchainFences[_currentFrame].fence;
-	else if (command_buffer == ERenderCommandBufferType::Staging)
+	else if (command_buffer == ERenderCommandBufferType::Secondary)
 		fence = _stagingFences[_currentFrame].fence;
 
 	vkWaitForFences(
@@ -2309,9 +2352,9 @@ void triton::BGraphicsBackend2Vulkan::ResetFence(ERenderCommandBufferType comman
 {
 	VkFence fence = VK_NULL_HANDLE;
 
-	if (command_buffer == ERenderCommandBufferType::Frame)
+	if (command_buffer == ERenderCommandBufferType::Main)
 		fence = _swapchainFences[_currentFrame].fence;
-	else if (command_buffer == ERenderCommandBufferType::Staging)
+	else if (command_buffer == ERenderCommandBufferType::Secondary)
 		fence = _stagingFences[_currentFrame].fence;
 
 	vkResetFences(
@@ -2347,7 +2390,7 @@ void triton::BGraphicsBackend2Vulkan::CreateInstance(
 	applicationInfo.applicationVersion = VK_MAKE_VERSION(1, 0, 0);
 	applicationInfo.pEngineName = "TritonEngine";
 	applicationInfo.engineVersion = VK_MAKE_VERSION(1, 0, 0);
-	applicationInfo.apiVersion = VK_MAKE_VERSION(1, 0, 66);
+	applicationInfo.apiVersion = VK_MAKE_VERSION(1, 2, 0);
 
 	std::vector<VkValidationFeatureEnableEXT> featuresEnabled;
 	if (bEnableDebugging == True)
@@ -2678,6 +2721,10 @@ void triton::BGraphicsBackend2Vulkan::CheckPhysicalDeviceProperties()
 		"[Vulkan]: Info: max compute work group size 2: " +
 		std::to_string(_physicalDevice.properties.limits.maxComputeWorkGroupSize[2])
 	);
+	Print(
+		"[Vulkan]: Info: max draw indirect count: " +
+		std::to_string(_physicalDevice.properties.limits.maxDrawIndirectCount)
+	);
 }
 
 void triton::BGraphicsBackend2Vulkan::CheckPhysicalDeviceFeatures()
@@ -2785,6 +2832,11 @@ void triton::BGraphicsBackend2Vulkan::CreateLogicalDevice()
 
 	std::vector<const char*> extensions = {};
 	extensions.push_back(VK_KHR_SWAPCHAIN_EXTENSION_NAME);
+	extensions.push_back(VK_KHR_DRAW_INDIRECT_COUNT_EXTENSION_NAME);
+
+	VkPhysicalDeviceVulkan12Features features12 = {};
+	features12.sType = VK_STRUCTURE_TYPE_PHYSICAL_DEVICE_VULKAN_1_2_FEATURES;
+	features12.drawIndirectCount = VK_TRUE;
 
 	VkDeviceCreateInfo createInfo = {};
 	createInfo.sType = VK_STRUCTURE_TYPE_DEVICE_CREATE_INFO;
@@ -2792,6 +2844,7 @@ void triton::BGraphicsBackend2Vulkan::CreateLogicalDevice()
 	createInfo.pQueueCreateInfos = queueCreateInfos.data();
 	createInfo.enabledExtensionCount = extensions.size();
 	createInfo.ppEnabledExtensionNames = extensions.data();
+	createInfo.pNext = &features12;
 
 	VkResult result = vkCreateDevice(
 		_physicalDevice.device,
@@ -3820,6 +3873,8 @@ VkPipelineStageFlags triton::BGraphicsBackend2Vulkan::PipelineStageToNative(ERen
 		native_stage_mask |= VK_PIPELINE_STAGE_COMPUTE_SHADER_BIT;
 	if ((dword)stage_mask & (dword)ERenderPipelineStageBit::Transfer)
 		native_stage_mask |= VK_PIPELINE_STAGE_TRANSFER_BIT;
+	if ((dword)stage_mask & (dword)ERenderPipelineStageBit::DrawIndirect)
+		native_stage_mask |= VK_PIPELINE_STAGE_DRAW_INDIRECT_BIT;
 
 	return native_stage_mask;
 }
@@ -3838,6 +3893,8 @@ VkAccessFlags triton::BGraphicsBackend2Vulkan::AccessToNative(ERenderResourceAcc
 		native_access_mask |= VK_ACCESS_SHADER_WRITE_BIT;
 	if ((dword)access_mask & (dword)ERenderResourceAccessBit::TransferWrite)
 		native_access_mask |= VK_ACCESS_TRANSFER_WRITE_BIT;
+	if ((dword)access_mask & (dword)ERenderResourceAccessBit::IndirectCommandRead)
+		native_access_mask |= VK_ACCESS_INDIRECT_COMMAND_READ_BIT;
 
 	return native_access_mask;
 }
@@ -3878,10 +3935,10 @@ void triton::BGraphicsBackend2Vulkan::InitializeTextureLayout(const SGPUTextureR
 {
 	ERenderImageAspectBit aspect_mask = TextureFormatToAspect(texture.format);
 
-	ResetCommandBuffer(ERenderCommandBufferType::Staging, ERenderCommandBufferResetOption::Clear);
-	ResetCommandBuffer(ERenderCommandBufferType::Staging, ERenderCommandBufferResetOption::Begin);
+	ResetCommandBuffer(ERenderCommandBufferType::Secondary, ERenderCommandBufferResetOption::Clear);
+	ResetCommandBuffer(ERenderCommandBufferType::Secondary, ERenderCommandBufferResetOption::Begin);
 	ExecuteImageBarrier(
-		ERenderCommandBufferType::Staging,
+		ERenderCommandBufferType::Secondary,
 		texture,
 		ERenderPipelineStageBit::TopOfPipe,
 		(ERenderPipelineStageBit)((dword)ERenderPipelineStageBit::Pixel | (dword)ERenderPipelineStageBit::Compute),
@@ -3891,8 +3948,8 @@ void triton::BGraphicsBackend2Vulkan::InitializeTextureLayout(const SGPUTextureR
 		ERenderImageLayout::Undefined,
 		ERenderImageLayout::ShaderRead
 	);
-	ResetCommandBuffer(ERenderCommandBufferType::Staging, ERenderCommandBufferResetOption::End);
-	ResetFence(ERenderCommandBufferType::Staging);
-	SubmitCommands(ERenderCommandBufferType::Staging);
-	WaitForFence(ERenderCommandBufferType::Staging);
+	ResetCommandBuffer(ERenderCommandBufferType::Secondary, ERenderCommandBufferResetOption::End);
+	ResetFence(ERenderCommandBufferType::Secondary);
+	SubmitCommands(ERenderCommandBufferType::Secondary);
+	WaitForFence(ERenderCommandBufferType::Secondary);
 }

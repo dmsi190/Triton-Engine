@@ -340,6 +340,14 @@ void triton::XRenderPassGeometry::Draw()
     _context->GetSubsystem<XEngine>()->GetRenderCommandRecorder()->PushCommand(SRenderCommand(
         ERenderCommand::EndRenderPass
     ));
+
+    CRenderCommandProxy::ExecuteBufferBarrier(
+        CGraphicsBuffers::GetDrawCommandMainBuffer()->GetGPUResource(),
+        ERenderPipelineStageBit::DrawIndirect,
+        ERenderPipelineStageBit::Compute,
+        ERenderResourceAccessBit::IndirectCommandRead,
+        ERenderResourceAccessBit::ShaderWrite
+    );
 }
 
 void triton::XRenderPassGeometry::Unbind()

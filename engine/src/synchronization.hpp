@@ -59,7 +59,8 @@ namespace triton
 		BeginRenderPass,
 		ExecuteRenderPass,
 		EndRenderPass,
-		Dispatch
+		Dispatch,
+		ExecuteBufferBarrier
 	};
 
 	struct SRenderCommandArgs
