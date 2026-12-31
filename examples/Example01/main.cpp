@@ -61,7 +61,7 @@ public:
         );
 
         _context->GetSubsystem<XGraphics>()->GetCullingPass()->UpdateRenderGroups({ render_group1 });
-        _context->GetSubsystem<XGraphics>()->GetOpaqueRigidPass()->AddRenderGroup(render_group1);
+        _context->GetSubsystem<XGraphics>()->GetOpaqueRigidPass()->UpdateRenderGroups({ render_group1 });
 
         for (s32 x = 0; x < k_grid_size; x++)
         {

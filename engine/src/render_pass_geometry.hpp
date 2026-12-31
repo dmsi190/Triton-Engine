@@ -61,9 +61,7 @@ namespace triton
         );
         ~XRenderPassGeometry() override;
 
-        void AddRenderGroup(XRenderGroup* render_group);
-
-        void RemoveRenderGroup(XRenderGroup* render_group);
+        void UpdateRenderGroups(const std::vector<XRenderGroup*>& render_groups_to_draw);
 
         void Render() override;
 

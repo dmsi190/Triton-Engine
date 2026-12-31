@@ -138,21 +138,9 @@ triton::XRenderPassGeometry::~XRenderPassGeometry()
     CRenderCommandProxy::DestroyRenderPass(_gpu_render_pass);
 }
 
-void triton::XRenderPassGeometry::AddRenderGroup(XRenderGroup* render_group)
+void triton::XRenderPassGeometry::UpdateRenderGroups(const std::vector<XRenderGroup*>& render_groups_to_draw)
 {
-    _render_groups.push_back(render_group);
-}
-
-void triton::XRenderPassGeometry::RemoveRenderGroup(XRenderGroup* render_group)
-{
-    for (usize i = 0; i < _render_groups.size(); ++i)
-    {
-        if (_render_groups.at(i) == render_group)
-        {
-            _render_groups.erase(_render_groups.begin() + i);
-            break;
-        }
-    }
+    _render_groups = render_groups_to_draw;
 }
 
 void triton::XRenderPassGeometry::Render()
