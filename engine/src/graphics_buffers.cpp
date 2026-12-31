@@ -71,7 +71,7 @@ void triton::CGraphicsBuffers::Initialize(cContext* context)
 
     _draw_command_main_buffer = CCreator::Create<XGPUBuffer>(
         _context,
-        EGPUBufferType::Storage,
+        (EGPUBufferType)((dword)EGPUBufferType::Storage | (dword)EGPUBufferType::Indirect),
         sizeof(SRenderIndirectDrawCommand),
         sizeof(u32) + caps.render_group_count * sizeof(SRenderIndirectDrawCommand),
         2
@@ -79,7 +79,7 @@ void triton::CGraphicsBuffers::Initialize(cContext* context)
 
     _draw_command_shadow_buffer = CCreator::Create<XGPUBuffer>(
         _context,
-        EGPUBufferType::Storage,
+        (EGPUBufferType)((dword)EGPUBufferType::Storage | (dword)EGPUBufferType::Indirect),
         sizeof(SRenderIndirectDrawCommand),
         sizeof(u32) + caps.render_group_count * sizeof(SRenderIndirectDrawCommand),
         3

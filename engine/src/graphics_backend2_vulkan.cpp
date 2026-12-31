@@ -3767,18 +3767,27 @@ VkPrimitiveTopology triton::BGraphicsBackend2Vulkan::PrimitiveTopologyToNative(E
 
 VkBufferUsageFlags triton::BGraphicsBackend2Vulkan::BufferTypeToNative(EGPUBufferType bufferType)
 {
-	if (bufferType == EGPUBufferType::Vertex)
-		return VK_BUFFER_USAGE_VERTEX_BUFFER_BIT | VK_BUFFER_USAGE_TRANSFER_DST_BIT;
-	else if (bufferType == EGPUBufferType::Index)
-		return VK_BUFFER_USAGE_INDEX_BUFFER_BIT | VK_BUFFER_USAGE_TRANSFER_DST_BIT;
-	else if (bufferType == EGPUBufferType::Uniform)
-		return VK_BUFFER_USAGE_UNIFORM_BUFFER_BIT | VK_BUFFER_USAGE_TRANSFER_DST_BIT;
-	else if (bufferType == EGPUBufferType::Storage)
-		return VK_BUFFER_USAGE_STORAGE_BUFFER_BIT | VK_BUFFER_USAGE_TRANSFER_DST_BIT;
-	else if (bufferType == EGPUBufferType::Staging)
-		return VK_BUFFER_USAGE_TRANSFER_SRC_BIT;
+	const dword buffer_type_dword = (dword)bufferType;
 
-	return 0;
+	VkBufferUsageFlags usage = 0;
+
+	if (buffer_type_dword & (dword)EGPUBufferType::Staging)
+		usage |= VK_BUFFER_USAGE_TRANSFER_SRC_BIT;
+	else
+		usage |= VK_BUFFER_USAGE_TRANSFER_DST_BIT;
+
+	if (buffer_type_dword & (dword)EGPUBufferType::Vertex)
+		usage |= VK_BUFFER_USAGE_VERTEX_BUFFER_BIT;
+	if (buffer_type_dword & (dword)EGPUBufferType::Index)
+		usage |= VK_BUFFER_USAGE_INDEX_BUFFER_BIT;
+	if (buffer_type_dword & (dword)EGPUBufferType::Uniform)
+		usage |= VK_BUFFER_USAGE_UNIFORM_BUFFER_BIT;
+	if (buffer_type_dword & (dword)EGPUBufferType::Storage)
+		usage |= VK_BUFFER_USAGE_STORAGE_BUFFER_BIT;
+	if (buffer_type_dword & (dword)EGPUBufferType::Indirect)
+		usage |= VK_BUFFER_USAGE_INDIRECT_BUFFER_BIT;
+
+	return usage;
 }
 
 triton::ERenderImageAspectBit triton::BGraphicsBackend2Vulkan::TextureFormatToAspect(ETextureFormat format)
