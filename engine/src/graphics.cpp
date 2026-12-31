@@ -153,6 +153,16 @@ void triton::XGraphics::CreateShaders()
         emptyConstCharVec
     );*/
 
+    SShaderBytecodeFiles culling_bytecode_files;
+    culling_bytecode_files.computeFilePath =
+        "C:/My/My_Projects_Programming/TritonEngine/runtime/data/shaders/builtin/culling.comp.spv";
+
+    _culling_shader = CCreator::Create<XShader>(
+        _context,
+        EShaderStageBit::Compute,
+        culling_bytecode_files
+    );
+
     SShaderBytecodeFiles opaque_rigid_pbr_bytecode_files;
     opaque_rigid_pbr_bytecode_files.vertexFilePath =
         "C:/My/My_Projects_Programming/TritonEngine/runtime/data/shaders/builtin/passthrough.vert.spv";
@@ -390,7 +400,7 @@ void triton::XGraphics::CreateRenderPasses()
     );*/
 
     {
-        _culling_pass = CCreator::Create<XRenderPassCulling>(_context);
+        _culling_pass = CCreator::Create<XRenderPassCulling>(_context, _culling_shader);
     }
 
     {
@@ -409,12 +419,6 @@ void triton::XGraphics::CreateRenderPasses()
             ERenderResourceUsage::PixelShaderRead, ERenderResourceUsage::DepthAttachment
         };
 
-        const std::vector<SGPUBufferResource> input_buffers = {
-            CGraphicsBuffers::GetStaticInstanceBuffer()->GetGPUResource()
-        };
-
-        const std::vector<SShaderTextureBinding> input_textures;
-
         _opaque_rigid_pass = CCreator::Create<XRenderPassGeometry>(
             _context,
             _opaque_render_target,
@@ -425,9 +429,7 @@ void triton::XGraphics::CreateRenderPasses()
             dst_render_target_attachments_usage,
             _opaque_rigid_pbr_shader,
             ERenderPrimitiveTopology::TriangleList,
-            viewport,
-            input_buffers,
-            input_textures
+            viewport
         );
     }
 }
@@ -435,6 +437,7 @@ void triton::XGraphics::CreateRenderPasses()
 void triton::XGraphics::DestroyShaders()
 {
     CCreator::Destroy<XShader>(_opaque_rigid_pbr_shader);
+    CCreator::Destroy<XShader>(_culling_shader);
 }
 
 void triton::XGraphics::DestroyRenderTargets()

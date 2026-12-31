@@ -28,20 +28,17 @@ triton::XRenderPassGeometry::XRenderPassGeometry(
     const std::vector<ERenderResourceUsage>& dstAttachmentsUsage,
     XShader* shader,
     ERenderPrimitiveTopology primitiveTopology,
-    const SViewport& viewport,
-    const std::vector<SGPUBufferResource>& inputBuffers,
-    const std::vector<SShaderTextureBinding>& inputTextures
+    const SViewport& viewport
 ) :
-    IRenderPass(mem_alloc, context, ERenderPassDispatch::Geometry),
+    IRenderPass(mem_alloc, context, ERenderPassDispatch::Geometry, shader),
     _bClearRenderTarget(bClearRenderTarget),
     _renderTarget(render_target),
-    _shader(shader),
     _primitiveTopology(primitiveTopology),
     _viewport(viewport)
 {
     const SGPURenderTargetResource& render_target_resource = render_target->GetGPUResource();
 
-    _gpuRenderPass = CRenderCommandProxy::CreateRenderPass(
+    _gpu_render_pass = CRenderCommandProxy::CreateRenderPass(
         render_target_resource,
         bClearRenderTarget,
         clearColor,
@@ -125,7 +122,7 @@ triton::XRenderPassGeometry::XRenderPassGeometry(
         True,
         _viewport,
         (SGPURenderTargetResource&)render_target_resource,
-        _gpuRenderPass,
+        _gpu_render_pass,
         primitiveTopology,
         EVertexBufferFormat::Rigid
     );
@@ -138,7 +135,7 @@ triton::XRenderPassGeometry::~XRenderPassGeometry()
     for (auto& gpuBindingGroupLayout : _gpuBindingGroupLayouts)
         CRenderCommandProxy::DestroyBindingGroupLayout(gpuBindingGroupLayout);
 
-    CRenderCommandProxy::DestroyRenderPass(_gpuRenderPass);
+    CRenderCommandProxy::DestroyRenderPass(_gpu_render_pass);
 }
 
 void triton::XRenderPassGeometry::AddRenderGroup(XRenderGroup* render_group)
@@ -324,7 +321,7 @@ void triton::XRenderPassGeometry::Draw()
 
     _context->GetSubsystem<XEngine>()->GetRenderCommandRecorder()->PushCommand(SRenderCommand(
         ERenderCommand::BeginRenderPass,
-        (cpuword)&_gpuRenderPass,
+        (cpuword)&_gpu_render_pass,
         (cpuword)&_renderTarget->GetGPUResource(),
         (cpuword)&_gpuPipeline,
         (cpuword)&vertex_buffer->GetGPUResource(),

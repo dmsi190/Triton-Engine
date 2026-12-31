@@ -19,6 +19,7 @@ namespace triton
 	{
         TRITON_OBJECT(XGraphics)
 
+        XShader*                    _culling_shader;
         XShader*                    _opaque_rigid_phong_shader;
         XShader*                    _opaque_skinned_phong_shader;
         XShader*                    _opaque_rigid_pbr_shader;

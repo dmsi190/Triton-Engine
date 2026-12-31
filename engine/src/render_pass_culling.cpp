@@ -8,26 +8,17 @@
 #include "graphics_buffers.hpp"
 #include "creator.hpp"
 #include "gpu_buffer.hpp"
+#include "shader.hpp"
 
 using namespace types;
 
-triton::XRenderPassCulling::XRenderPassCulling(const SMemAlloc& mem_alloc, cContext* context) :
-    IRenderPass(mem_alloc, context, ERenderPassDispatch::Culling),
-    _shader(SGPUShaderResource::Invalid()),
+triton::XRenderPassCulling::XRenderPassCulling(const SMemAlloc& mem_alloc, cContext* context, XShader* shader) :
+    IRenderPass(mem_alloc, context, ERenderPassDispatch::Culling, shader),
     _binding_group_layout(SGPUBindingGroupLayoutResource::Invalid()),
     _binding_groups(),
     _pipeline(SGPUPipelineResource::Invalid())
 {
     const SCapabilities& caps = _context->GetSubsystem<XEngine>()->GetApplication()->GetCapabilities();
-
-    SShaderBytecodeFiles shader_files;
-    shader_files.computeFilePath =
-        "C:/My/My_Projects_Programming/TritonEngine/runtime/data/shaders/builtin/culling.comp.spv";
-
-    _shader = CRenderCommandProxy::CreateShader(
-        EShaderStageBit::Compute,
-        shader_files
-    );
 
     std::vector<SRenderBindingGroupBinding>* bindings =
         new std::vector<SRenderBindingGroupBinding>();
@@ -132,7 +123,7 @@ triton::XRenderPassCulling::XRenderPassCulling(const SMemAlloc& mem_alloc, cCont
     binding_group_layouts->push_back(_binding_group_layout);
 
     _pipeline = CRenderCommandProxy::CreatePipeline(
-        _shader,
+        _shader->GetGPUResource(),
         *binding_group_layouts,
         False
     );
@@ -145,7 +136,8 @@ triton::XRenderPassCulling::~XRenderPassCulling()
     CRenderCommandProxy::DestroyPipeline(_pipeline);
     CRenderCommandProxy::DestroyBindingGroup(_binding_groups.at(0));
     CRenderCommandProxy::DestroyBindingGroupLayout(_binding_group_layout);
-    CRenderCommandProxy::DestroyShader(_shader);
+
+    CCreator::Destroy<XShader>(_shader);
 
     _binding_groups.clear();
 }

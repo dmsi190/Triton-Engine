@@ -15,18 +15,15 @@ namespace triton
     {
         TRITON_OBJECT(XRenderPassCulling)
 
-        SGPUShaderResource                              _shader;
         SGPUBindingGroupLayoutResource                  _binding_group_layout;
         std::vector<SGPUBindingGroupResource>           _binding_groups;
         SGPUPipelineResource                            _pipeline;
 
     public:
-        explicit XRenderPassCulling(const SMemAlloc& mem_alloc, cContext* context);
+        explicit XRenderPassCulling(const SMemAlloc& mem_alloc, cContext* context, XShader* shader);
 
         ~XRenderPassCulling() override;
 
         void Render() override;
-
-        inline const SGPUShaderResource& GetShader() const { return _shader; }
     };
 }

@@ -14,6 +14,7 @@
 #include "render_resource_usage_enum.hpp"
 #include "render_pass_push_constants_struct.hpp"
 #include "gpu_pipeline_resource.hpp"
+#include "gpu_render_pass_resource.hpp"
 #include "shader.hpp"
 #include "camera.hpp"
 #include "rasterizer_state.hpp"
@@ -27,6 +28,7 @@ namespace triton
     {
         TRITON_OBJECT(XRenderPassGeometry)
 
+        SGPURenderPassResource                          _gpu_render_pass = SGPURenderPassResource::Invalid();
         std::optional<SClearState>                      _clearState = std::nullopt;
         std::vector<SGPUBufferResource>                 _inputBuffers = {};
         std::vector<SShaderTextureBinding>              _inputTextures = {};
@@ -36,7 +38,6 @@ namespace triton
         SViewport                                       _viewport = {};
         types::boolean                                  _bClearRenderTarget = types::False;
         XRenderTarget*                                  _renderTarget;
-        XShader*                                        _shader;
         SGPUPipelineResource                            _gpuPipeline = SGPUPipelineResource::Invalid();
         SNativeCommandDrawInfo                          _nativeCommandDrawInfoArrays[2];
         SRenderPassPushConstantsLayout                  _pushConstantArrays[2];
@@ -56,9 +57,7 @@ namespace triton
             const std::vector<ERenderResourceUsage>& dstAttachmentsUsage,
             XShader* shader,
             ERenderPrimitiveTopology primitiveTopology,
-            const SViewport& viewport,
-            const std::vector<SGPUBufferResource>& inputBuffers,
-            const std::vector<SShaderTextureBinding>& inputTextures
+            const SViewport& viewport
         );
         ~XRenderPassGeometry() override;
 
@@ -69,8 +68,6 @@ namespace triton
         void Render() override;
 
         inline types::boolean IsRenderTargetClearRequired() const { return _bClearRenderTarget; }
-
-        inline XShader* GetShader() { return _shader; }
 
     private:
         void Bind();
