@@ -19,6 +19,7 @@
 #include "gpu_buffer.hpp"
 #include "render_pass_culling.hpp"
 #include "render_pass_geometry.hpp"
+#include "input_backend.hpp"
 
 using namespace types;
 
@@ -505,6 +506,16 @@ triton::XGraphics::~XGraphics()
     DestroyRenderTargets();
 
     DestroyShaders();
+}
+
+void triton::XGraphics::UpdateCamera()
+{
+    _camera->Update(
+        _context->GetBackend<IInputBackend>()->GetMouseDelta(),
+        800,
+        600,
+        0.25f
+    );
 }
 
 void triton::XGraphics::FlushBuffers()

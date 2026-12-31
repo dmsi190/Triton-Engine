@@ -300,13 +300,7 @@ void triton::XRenderPassGeometry::Draw()
     }*/
 
     XCamera* camera = _context->GetSubsystem<XGraphics>()->GetCamera();
-    camera->Update(
-        _context->GetBackend<IInputBackend>()->GetMouseDelta(),
-        800,
-        600,
-        0.25f
-    );
-
+    
     XGPUBuffer* vertex_buffer = CGraphicsBuffers::GetRigidVertexBuffer();
     XGPUBuffer* index_buffer = CGraphicsBuffers::GetRigidIndexBuffer();
 

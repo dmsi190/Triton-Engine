@@ -199,8 +199,8 @@ void triton::XEngine::MainThreadFunction()
 
 			_context->GetSubsystem<XEngine>()->GetRenderCommandRecorder()->Clear();
 
+			_context->GetSubsystem<XGraphics>()->UpdateCamera();
 			_context->GetSubsystem<XGraphics>()->FlushBuffers();
-
 			_context->GetSubsystem<XGraphics>()->ExecutePasses();
 
 			time->EndFrame();

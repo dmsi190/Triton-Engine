@@ -35,6 +35,8 @@ namespace triton
 
         ~XGraphics() override;
 
+        void UpdateCamera();
+
         void FlushBuffers();
 
         void ExecutePasses();
