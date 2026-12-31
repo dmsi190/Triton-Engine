@@ -1,6 +1,6 @@
 #version 460
 
-layout (local_size_x = 256, local_size_y = 1, local_size_z = 1) in;
+layout (local_size_x = 1024, local_size_y = 1, local_size_z = 1) in;
 
 struct DrawCommand
 {
@@ -26,6 +26,7 @@ struct RenderGroup
     int camera_index;
 	uint motion_type;
 	uint instance_buffer_offset;
+    uint instance_count;
 	uint geometry_index_count;
 	uint geometry_index_element_offset;
 	uint geometry_vertex_element_offset;
@@ -95,4 +96,33 @@ layout(set = 0, binding = 11, std430) readonly buffer DynamicInstanceBuffer
 
 void main()
 {
+    const uint max_instance_count_per_workgroup =
+        gl_WorkGroupSize.x * gl_WorkGroupSize.y * gl_WorkGroupSize.z;
+
+    const uint render_group_id =
+        gl_WorkGroupID.x +
+        gl_WorkGroupID.y * gl_NumWorkGroups.x +
+        gl_WorkGroupID.z * gl_NumWorkGroups.x * gl_NumWorkGroups.y;
+
+    const RenderGroup render_group =
+        render_group_buffer.groups[ render_group_to_cull_main_buffer.indices[ render_group_id ] ];
+
+    const uint instance_count_per_thread =
+        uint(ceil(float(render_group.instance_count) / float(max_instance_count_per_workgroup)));
+
+    const uint local_instance_id =
+        gl_LocalInvocationID.x +
+        gl_LocalInvocationID.y * gl_WorkGroupSize.x +
+        gl_LocalInvocationID.z * gl_WorkGroupSize.x * gl_WorkGroupSize.y;
+
+    const uint first_instance_id =
+        local_instance_id * instance_count_per_thread;
+
+    for (uint i = 0; i < instance_count_per_thread; ++i)
+    {
+        const uint real_instance_id = first_instance_id + i;
+
+        if (real_instance_id >= render_group.instance_count)
+            break;
+    }
 }

@@ -19,6 +19,7 @@ namespace triton
 		types::s32			camera_index;
 		types::dword		motion_type;
 		types::u32			instance_buffer_offset;
+		types::u32			instance_count;
 		SGeometryDrawInfo	geometry_draw_info;
 	};
 

@@ -1,6 +1,7 @@
 // world_render_group.cpp
 
 #include <cstring>
+#include <cstddef>
 #include "world_render_group.hpp"
 #include "graphics_buffers.hpp"
 #include "world_object.hpp"
@@ -84,6 +85,15 @@ triton::SRenderInstance* triton::XRenderGroup::AddInstance(XWorldObject* connect
 
 	_instance_count += 1;
 
+	const u32 instance_count32 = _instance_count;
+
+	_buffer->WriteStaging(
+		_buffer_index,
+		offsetof(SRenderGroupGPULayout, instance_count),
+		&instance_count32,
+		sizeof(u32)
+	);
+
 	return &new_instance;
 }
 
@@ -111,4 +121,13 @@ void triton::XRenderGroup::RemoveInstance(SRenderInstance* instance)
 	}
 
 	_instance_count -= 1;
+
+	const u32 instance_count32 = _instance_count;
+
+	_buffer->WriteStaging(
+		_buffer_index,
+		offsetof(SRenderGroupGPULayout, instance_count),
+		&instance_count32,
+		sizeof(u32)
+	);
 }
