@@ -18,7 +18,7 @@ namespace triton
         types::f32 use2D = 0.0f;
         types::s32 materialIndex = -1;
         types::s32 skinnedBoneBufferOffset = -1;
-        types::dword propertyBits = 0;
+        types::f32 bounding_radius = 0.0f;
         cMatrix4 world = cMatrix4(1.0f);
     };
 
@@ -44,6 +44,11 @@ namespace triton
             ERenderInstanceMotionType motion_type,
             const cMatrix4& world_matrix
         ) const;
+
+        void SetBoundingRadius(
+            ERenderInstanceMotionType motion_type, 
+            types::f32 radius
+        );
 
         void WriteStaging(
             ERenderInstanceMotionType motion_type,

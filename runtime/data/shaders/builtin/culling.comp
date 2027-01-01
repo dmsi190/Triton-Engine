@@ -25,8 +25,7 @@ struct RenderGroup
 {
     uint camera_index;
 	uint motion_type;
-	uint instance_buffer_offset;
-	DrawCommand draw_command_info;
+	DrawCommand draw_command;
 };
 
 struct Instance
@@ -34,17 +33,17 @@ struct Instance
     float use2D;
 	int material_index;
 	int skinned_bone_buffer_offset;
-	uint property_bits;
+	float bounding_radius;
 	mat4 world_matrix;
 };
 
-layout(set = 0, binding = 2, std430) writeonly buffer DrawCommandMainBuffer
+layout(set = 0, binding = 2, std430) buffer DrawCommandMainBuffer
 {
     uint command_count;
     DrawCommand commands[];
 } draw_command_main_buffer;
 
-layout(set = 0, binding = 3, std430) writeonly buffer DrawCommandShadowBuffer
+layout(set = 0, binding = 3, std430) buffer DrawCommandShadowBuffer
 {
     uint command_count;
     DrawCommand commands[];
@@ -90,6 +89,26 @@ layout(set = 0, binding = 11, std430) readonly buffer DynamicInstanceBuffer
     Instance instances[];
 } dynamic_instance_buffer;
 
+shared DrawCommand render_group_candidate;
+
+bool IsFrustumCulled(in vec3 instance_world_position, in float instance_bounding_radius, in Camera camera)
+{
+    if (dot(instance_world_position, camera.left_plane.xyz) + camera.left_plane.w < -instance_bounding_radius)
+        return true;
+    if (dot(instance_world_position, camera.right_plane.xyz) + camera.right_plane.w < -instance_bounding_radius)
+        return true;
+    if (dot(instance_world_position, camera.bottom_plane.xyz) + camera.bottom_plane.w < -instance_bounding_radius)
+        return true;
+    if (dot(instance_world_position, camera.top_plane.xyz) + camera.top_plane.w < -instance_bounding_radius)
+        return true;
+    if (dot(instance_world_position, camera.near_plane.xyz) + camera.near_plane.w < -instance_bounding_radius)
+        return true;
+    if (dot(instance_world_position, camera.far_plane.xyz) + camera.far_plane.w < -instance_bounding_radius)
+        return true;
+
+    return false;
+}
+
 void main()
 {
     const uint render_group_id =
@@ -100,16 +119,29 @@ void main()
     const RenderGroup render_group =
         render_group_buffer.groups[ render_group_to_cull_main_buffer.indices[ render_group_id ] ];
 
+    const Camera camera = camera_buffer.cameras[ render_group.camera_index ];
+
     const uint max_instance_count_per_workgroup =
         gl_WorkGroupSize.x * gl_WorkGroupSize.y * gl_WorkGroupSize.z;
 
     const uint instance_count_per_thread =
-        uint(ceil(float(render_group.draw_command_info.instance_count) / float(max_instance_count_per_workgroup)));
+        uint(ceil(float(render_group.draw_command.instance_count) / float(max_instance_count_per_workgroup)));
 
     const uint local_instance_id =
         gl_LocalInvocationID.x +
         gl_LocalInvocationID.y * gl_WorkGroupSize.x +
         gl_LocalInvocationID.z * gl_WorkGroupSize.x * gl_WorkGroupSize.y;
+
+    if (local_instance_id == 0)
+    {
+        render_group_candidate.index_count = render_group.draw_command.index_count;
+        render_group_candidate.instance_count = 0;
+        render_group_candidate.first_index = render_group.draw_command.first_index;
+        render_group_candidate.vertex_offset = render_group.draw_command.vertex_offset;
+        render_group_candidate.first_instance = render_group.draw_command.first_instance;
+    }
+
+    barrier();
 
     const uint first_instance_id =
         local_instance_id * instance_count_per_thread;
@@ -118,14 +150,42 @@ void main()
     {
         const uint real_instance_id = first_instance_id + i;
 
-        if (real_instance_id >= render_group.draw_command_info.instance_count)
+        if (real_instance_id >= render_group.draw_command.instance_count)
             break;
+
+        const uint buffer_instance_id = render_group.draw_command.first_instance + real_instance_id;
+
+        Instance instance;
+
+        if (render_group.motion_type == 1)
+            instance = static_instance_buffer.instances[buffer_instance_id];
+        else if (render_group.motion_type == 2)
+            instance = dynamic_instance_buffer.instances[buffer_instance_id];
+
+        vec3 instance_world_position = instance.world_matrix[3].xyz;
+        float instance_bounding_radius = instance.bounding_radius;
+
+        if (!IsFrustumCulled(instance_world_position, instance_bounding_radius, camera))
+        {
+            const uint next_visible_instance_id = atomicAdd(render_group_candidate.instance_count, 1);
+
+            if (render_group.motion_type == 1)
+                visible_static_instance_buffer.indices[
+                    render_group.draw_command.first_instance + next_visible_instance_id
+                ] = buffer_instance_id;
+            else if (render_group.motion_type == 2)
+                visible_dynamic_instance_buffer.indices[
+                    render_group.draw_command.first_instance + next_visible_instance_id
+                ] = buffer_instance_id;
+        }
     }
 
-    draw_command_main_buffer.command_count = 1;
-    draw_command_main_buffer.commands[0].index_count = render_group.draw_command_info.index_count;
-    draw_command_main_buffer.commands[0].instance_count = render_group.draw_command_info.instance_count;
-    draw_command_main_buffer.commands[0].first_index = render_group.draw_command_info.first_index;
-    draw_command_main_buffer.commands[0].vertex_offset = render_group.draw_command_info.vertex_offset;
-    draw_command_main_buffer.commands[0].first_instance = render_group.draw_command_info.first_instance;
+    barrier();
+    
+    if (local_instance_id == 0 && render_group_candidate.instance_count > 0)
+    {
+        const uint next_draw_command_id = atomicAdd(draw_command_main_buffer.command_count, 1);
+
+        draw_command_main_buffer.commands[next_draw_command_id] = render_group_candidate;
+    }
 }

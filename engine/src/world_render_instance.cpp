@@ -33,6 +33,19 @@ void triton::SRenderInstance::SetWorldMatrix(
 	);
 }
 
+void triton::SRenderInstance::SetBoundingRadius(
+	ERenderInstanceMotionType motion_type, 
+	f32 radius
+)
+{
+	WriteStaging(
+		motion_type,
+		offsetof(SRenderInstanceGPULayout, bounding_radius),
+		(const void*)&radius,
+		sizeof(f32)
+	);
+}
+
 void triton::SRenderInstance::WriteStaging(
 	ERenderInstanceMotionType motion_type,
 	usize element_local_byte_offset,

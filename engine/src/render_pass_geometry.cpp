@@ -69,6 +69,22 @@ triton::XRenderPassGeometry::XRenderPassGeometry(
     );
     buffer_binding_group_bindings->push_back(
         SRenderBindingGroupBinding(
+            CGraphicsBuffers::GetVisibleStaticInstanceBuffer()->GetSlot(),
+            ERenderBindingGroupBindingType::StorageBuffer,
+            EShaderStageBit::Vertex,
+            (SGPUResource*)&CGraphicsBuffers::GetVisibleStaticInstanceBuffer()->GetGPUResource()
+        )
+    );
+    buffer_binding_group_bindings->push_back(
+        SRenderBindingGroupBinding(
+            CGraphicsBuffers::GetVisibleDynamicInstanceBuffer()->GetSlot(),
+            ERenderBindingGroupBindingType::StorageBuffer,
+            EShaderStageBit::Vertex,
+            (SGPUResource*)&CGraphicsBuffers::GetVisibleDynamicInstanceBuffer()->GetGPUResource()
+        )
+    );
+    buffer_binding_group_bindings->push_back(
+        SRenderBindingGroupBinding(
             CGraphicsBuffers::GetStaticInstanceBuffer()->GetSlot(),
             ERenderBindingGroupBindingType::StorageBuffer,
             EShaderStageBit::Vertex,

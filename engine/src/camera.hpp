@@ -67,8 +67,6 @@ namespace triton
 
         void Lift(types::f32 value);
 
-        void CalculateFrustum();
-
         inline const cVector3& GetWorldPosition() const { return _worldPosition; }
 
         inline const cMatrix4& GetViewProjectionMatrix() const { return _viewProjectionMatrix; }
@@ -76,5 +74,8 @@ namespace triton
         inline void SetEulerAngles(const cVector3& eulerAngles) { _eulerAngles = eulerAngles; }
 
         inline void SetWorldPosition(const cVector3& worldPosition) { _worldPosition = worldPosition; }
+
+    private:
+        void CalculateFrustum();
     };
 }

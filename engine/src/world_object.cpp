@@ -65,7 +65,15 @@ void triton::XWorldObject::SetScale(const cVector3& scale)
 	);
 }
 
-void triton::XWorldObject::PlayAnimation(types::usize index)
+void triton::XWorldObject::SetBoundingRadius(f32 radius)
+{
+	_render_instance->SetBoundingRadius(
+		_motion_type,
+		radius
+	);
+}
+
+void triton::XWorldObject::PlayAnimation(usize index)
 {
 	//XAnimation& animation = *_context->GetPool<CAnimationPool>()->Get(_animations[index]);
 	//XSkin& skin = *_context->GetPool<CSkinPool>()->Get(_skin);

@@ -39,6 +39,8 @@ namespace triton
 
 		void SetScale(const cVector3& scale);
 
+		void SetBoundingRadius(types::f32 radius);
+
 		void PlayAnimation(types::usize index);
 
 		inline ERenderInstanceMotionType GetMotionType() const

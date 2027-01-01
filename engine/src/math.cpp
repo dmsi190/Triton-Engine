@@ -208,7 +208,7 @@ triton::cMatrix4::cMatrix4(const cVector3& position, const cVector3& direction, 
 	: _mat(glm::lookAtRH(position._vec, position._vec + direction._vec, up._vec)) {}
 
 triton::cMatrix4::cMatrix4(f32 fov, f32 aspect, f32 zNear, f32 zFar)
-	: _mat(glm::perspective(CMath::DegreesToRadians(fov), aspect, zNear, zFar)) {}
+	: _mat(glm::perspectiveRH_ZO(CMath::DegreesToRadians(fov), aspect, zNear, zFar)) {}
 
 triton::cMatrix4 triton::cMatrix4::operator*(const cMatrix4& mat) const
 {

@@ -50,8 +50,8 @@ triton::XRenderGroup::XRenderGroup(
 	SRenderGroupGPULayout render_group_gpu_layout = {};
 	render_group_gpu_layout.camera_index = _camera->GetBufferIndex();
 	render_group_gpu_layout.motion_type = (dword)_motion_type;
-	render_group_gpu_layout.instance_buffer_offset = _instance_buffer_start_offset;
 	render_group_gpu_layout.geometry_draw_info = _shared_geometry.draw_info;
+	render_group_gpu_layout.geometry_draw_info.instance_offset = _instance_buffer_start_offset;
 
 	_buffer->WriteStaging(
 		_buffer_index,

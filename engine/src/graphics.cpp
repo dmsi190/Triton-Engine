@@ -516,8 +516,6 @@ void triton::XGraphics::UpdateCamera()
         600,
         0.25f
     );
-
-    _camera->CalculateFrustum();
 }
 
 void triton::XGraphics::FlushBuffers()

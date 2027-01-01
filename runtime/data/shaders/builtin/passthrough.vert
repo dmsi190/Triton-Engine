@@ -48,6 +48,16 @@ layout(set = 0, binding = 0, std430) readonly buffer MaterialBuffer
     Material materials[];
 } materialBuffer;
 
+layout(set = 0, binding = 4, std430) readonly buffer VisibleStaticInstanceBuffer
+{
+    uint indices[];
+} visible_static_instance_buffer;
+
+layout(set = 0, binding = 5, std430) readonly buffer VisibleDynamicInstanceBuffer
+{
+    uint indices[];
+} visible_dynamic_instance_buffer;
+
 layout(set = 0, binding = 10, std430) readonly buffer StaticInstanceBuffer
 {
     Instance instances[];
@@ -63,9 +73,13 @@ void main()
 	Instance instance;
 
 	if (pushConstants.instanceMotionType == 1)
-		instance = staticInstanceBuffer.instances[gl_InstanceIndex];
+		instance = staticInstanceBuffer.instances[
+			visible_static_instance_buffer.indices[gl_InstanceIndex]
+		];
 	else if (pushConstants.instanceMotionType == 2)
-		instance = dynamicInstanceBuffer.instances[gl_InstanceIndex];
+		instance = dynamicInstanceBuffer.instances[
+			visible_dynamic_instance_buffer.indices[gl_InstanceIndex]
+		];
 
 	Material material = materialBuffer.materials[instance.materialIndex];
 
