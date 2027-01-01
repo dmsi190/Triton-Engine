@@ -10,7 +10,7 @@ Inspired by Urho3D, Wicked Engine, HPL1 Engine, UE4.
 - Memory allocator (UE4-like)
 - Multithreading
 - PBR shading model
-- Vulkan rendering backend
+- Vulkan 1.2 rendering backend
 - Assimp 3D model loading
 - Frustum culling
 
