@@ -6,12 +6,13 @@ Inspired by Urho3D, Wicked Engine, HPL1 Engine, UE4.
 
 # Features
 - Modern C++20
-- Memory allocator (UE4-like)
-- Multithreading
+- GPU-driven rendering
 - PBR shading model
 - Vulkan 1.2 rendering backend
-- Assimp 3D model loading
+- Multithreading
 - Frustum culling
+- Memory allocator (UE4-like)
+- Assimp 3D model loading
 
 # Build
 ## Windows
