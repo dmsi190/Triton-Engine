@@ -6,7 +6,6 @@ Inspired by Urho3D, Wicked Engine, HPL1 Engine, UE4.
 
 # Features
 - Modern C++20
-- Disk file IO
 - Memory allocator (UE4-like)
 - Multithreading
 - PBR shading model
