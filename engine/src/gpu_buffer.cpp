@@ -31,7 +31,7 @@ triton::XGPUBuffer::XGPUBuffer(
     _dirty_bit(False),
     _slot(slot)
 {
-    _gpu_buffer = CRenderCommandProxy::CreateBuffer(type, byte_size);
+    _gpu_buffer = CRenderCommandProxy::CreateBuffer(type, byte_size, True);
 
     ResizeBuffers(_reserve_capacity);
 }
@@ -41,12 +41,17 @@ triton::XGPUBuffer::~XGPUBuffer()
     if (_staging_buffer)
         std::free(_staging_buffer);
 
-    CRenderCommandProxy::DestroyBuffer(_gpu_buffer);
+    CRenderCommandProxy::DestroyBuffer(_gpu_buffer, True);
 }
 
-void triton::XGPUBuffer::Write(usize offset, const u8* data, usize byte_size)
+void triton::XGPUBuffer::Write(types::usize offset, const types::u8* data, types::usize byte_size)
 {
     CRenderCommandProxy::WriteBuffer(_gpu_buffer, offset, data, byte_size);
+}
+
+void triton::XGPUBuffer::WriteImmediate(usize offset, const u8* data, usize byte_size)
+{
+    CRenderCommandProxy::WriteBufferImmediate(_gpu_buffer, offset, data, byte_size, True);
 }
 
 triton::GPUBufferStagingIndex triton::XGPUBuffer::AcquireStagingIndex()
@@ -188,7 +193,7 @@ void triton::XGPUBuffer::WriteStaging(
 void triton::XGPUBuffer::Flush()
 {
     if (_dirty_bit == True)
-        Write(0, (const u8*)_staging_buffer, _staging_element_count * _element_byte_size);
+        WriteImmediate(0, (const u8*)_staging_buffer, _staging_element_count * _element_byte_size);
 
     _dirty_bit = False;
 }

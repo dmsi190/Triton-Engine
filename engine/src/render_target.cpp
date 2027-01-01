@@ -33,7 +33,8 @@ triton::XRenderTarget::XRenderTarget(
 
     _gpuRenderTarget = CRenderCommandProxy::CreateRenderTarget(
         *gpu_color_attachments,
-        gpu_depth_attachment
+        gpu_depth_attachment,
+        True
     );
 
     delete gpu_color_attachments;
@@ -43,5 +44,5 @@ triton::XRenderTarget::~XRenderTarget()
 {
     CThreadGuard::AssertMain();
 
-    CRenderCommandProxy::DestroyRenderTarget(_gpuRenderTarget);
+    CRenderCommandProxy::DestroyRenderTarget(_gpuRenderTarget, True);
 }

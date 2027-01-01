@@ -35,35 +35,60 @@ namespace triton
 	public:
 		static void SetContext(cContext* context);
 
-		static SGPUBufferResource CreateBuffer(EGPUBufferType type, types::usize byte_size);
+		static SGPUBufferResource CreateBuffer(
+			EGPUBufferType type,
+			types::usize byte_size,
+			types::boolean waitForResult = types::False
+		);
 
 		static void WriteBuffer(
 			const SGPUBufferResource& buffer,
 			types::usize offset,
 			const types::u8* data,
-			types::usize byte_size
+			types::usize byte_size,
+			types::boolean waitForResult = types::False
 		);
 
-		static void DestroyBuffer(SGPUBufferResource& buffer);
+		static void WriteBufferImmediate(
+			const SGPUBufferResource& buffer,
+			types::usize offset,
+			const types::u8* data,
+			types::usize byte_size,
+			types::boolean waitForResult = types::False
+		);
 
-		static SGPUShaderResource CreateShader(EShaderStageBit stage_mask, const SShaderBytecodeFiles& files);
+		static void DestroyBuffer(SGPUBufferResource& buffer, types::boolean waitForResult = types::False);
 
-		static void DestroyShader(SGPUShaderResource& shader);
+		static SGPUShaderResource CreateShader(
+			EShaderStageBit stage_mask,
+			const SShaderBytecodeFiles& files,
+			types::boolean waitForResult = types::False
+		);
+
+		static void DestroyShader(SGPUShaderResource& shader, types::boolean waitForResult = types::False);
 
 		static SGPUBindingGroupLayoutResource CreateBindingGroupLayout(
-			const std::vector<SRenderBindingGroupBinding>& bindings
+			const std::vector<SRenderBindingGroupBinding>& bindings,
+			types::boolean waitForResult = types::False
 		);
 
-		static void DestroyBindingGroupLayout(SGPUBindingGroupLayoutResource& binding_group_layout);
+		static void DestroyBindingGroupLayout(
+			SGPUBindingGroupLayoutResource& binding_group_layout,
+			types::boolean waitForResult = types::False
+		);
 
 		static SGPUBindingGroupResource CreateBindingGroup(
 			types::u32 index,
 			const SGPUBindingGroupLayoutResource& layout,
 			const std::vector<SRenderBindingGroupBinding>& buffers_to_bind,
-			const std::vector<SRenderBindingGroupBinding>& textures_to_bind
+			const std::vector<SRenderBindingGroupBinding>& textures_to_bind,
+			types::boolean waitForResult = types::False
 		);
 
-		static void DestroyBindingGroup(SGPUBindingGroupResource& binding_group);
+		static void DestroyBindingGroup(
+			SGPUBindingGroupResource& binding_group,
+			types::boolean waitForResult = types::False
+		);
 
 		static SGPUPipelineResource CreatePipeline(
 			const SGPUShaderResource& shader,
@@ -73,10 +98,11 @@ namespace triton
 			std::optional<std::reference_wrapper<SGPURenderTargetResource>> renderTarget = std::nullopt,
 			const std::optional<std::reference_wrapper<SGPURenderPassResource>> renderPass = std::nullopt,
 			ERenderPrimitiveTopology primitiveTopology = ERenderPrimitiveTopology::Unknown,
-			EVertexBufferFormat vertexBufferFormat = EVertexBufferFormat::Unknown
+			EVertexBufferFormat vertexBufferFormat = EVertexBufferFormat::Unknown,
+			types::boolean waitForResult = types::False
 		);
 
-		static void DestroyPipeline(SGPUPipelineResource& pipeline);
+		static void DestroyPipeline(SGPUPipelineResource& pipeline, types::boolean waitForResult = types::False);
 
 		static SGPURenderPassResource CreateRenderPass(
 			const SGPURenderTargetResource& render_target_resource,
@@ -84,48 +110,66 @@ namespace triton
 			const cVector4& clear_color,
 			const types::f32 clear_depth,
 			const std::vector<ERenderResourceUsage>& src_render_target_attachments_usage,
-			const std::vector<ERenderResourceUsage>& dst_render_target_attachments_usage
+			const std::vector<ERenderResourceUsage>& dst_render_target_attachments_usage,
+			types::boolean waitForResult = types::False
 		);
 
-		static void DestroyRenderPass(const SGPURenderPassResource& render_pass);
+		static void DestroyRenderPass(
+			const SGPURenderPassResource& render_pass,
+			types::boolean waitForResult = types::False
+		);
 
 		static SGPURenderTargetResource CreateRenderTarget(
 			const std::vector<std::reference_wrapper<SGPUTextureResource>>& color_attachments,
-			const SGPUTextureResource& depth_attachment
+			const SGPUTextureResource& depth_attachment,
+			types::boolean waitForResult = types::False
 		);
 
-		static void DestroyRenderTarget(const SGPURenderTargetResource& render_target);
+		static void DestroyRenderTarget(
+			const SGPURenderTargetResource& render_target,
+			types::boolean waitForResult = types::False
+		);
 
 		static SGPUTextureResource CreateTexture(
 			types::boolean create_sampler,
 			ETextureFormat format,
 			ETextureUsageBit usage_mask,
 			ETextureDimension dimension,
-			const cVector3& size
+			const cVector3& size,
+			types::boolean waitForResult = types::False
 		);
 
-		static void WriteTexture(const SGPUTextureResource& texture, const void* data);
+		static void WriteTexture(
+			const SGPUTextureResource& texture,
+			const void* data,
+			types::boolean waitForResult = types::False
+		);
 
-		static void GenerateTextureMips(const SGPUTextureResource& texture);
+		static void GenerateTextureMips(const SGPUTextureResource& texture, types::boolean waitForResult = types::False);
 
-		static void DestroyTexture(const SGPUTextureResource& texture);
+		static void DestroyTexture(const SGPUTextureResource& texture, types::boolean waitForResult = types::False);
 
 		static void Dispatch(
 			const SGPUPipelineResource& pipeline,
 			const std::vector<SGPUBindingGroupResource>& binding_groups,
-			const cVector3& work_group_count
+			const cVector3& work_group_count,
+			types::boolean waitForResult = types::False
 		);
 
-		static void FinalizeSwapchain(const SGPUTextureResource& present_texture);
+		static void FinalizeSwapchain(
+			const SGPUTextureResource& present_texture,
+			types::boolean waitForResult = types::False
+		);
 
-		static void ReleaseSwapchainResources();
+		static void ReleaseSwapchainResources(types::boolean waitForResult = types::False);
 
 		static void ExecuteBufferBarrier(
 			const SGPUBufferResource& buffer,
 			ERenderPipelineStageBit src_stage,
 			ERenderPipelineStageBit dst_stage,
 			ERenderResourceAccessBit src_access,
-			ERenderResourceAccessBit dst_access
+			ERenderResourceAccessBit dst_access,
+			types::boolean waitForResult = types::False
 		);
 	};
 }

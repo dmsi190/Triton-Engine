@@ -15,7 +15,8 @@ void triton::CRenderCommandProxy::SetContext(cContext* context)
 
 triton::SGPUBufferResource triton::CRenderCommandProxy::CreateBuffer(
 	EGPUBufferType type,
-	usize byte_size
+	usize byte_size,
+    boolean waitForResult
 )
 {
     _context->GetSubsystem<XEngine>()->GetRenderCommandRecorder()->PushCommand(SRenderCommand(
@@ -24,46 +25,75 @@ triton::SGPUBufferResource triton::CRenderCommandProxy::CreateBuffer(
         (cpuword)byte_size
     ));
 
-    return _context->GetSubsystem<XEngine>()->
-        GetSynchronization()->
-        WaitForRenderCommandResult<SGPUBufferResource>();
+    if (waitForResult == True)
+        return _context->GetSubsystem<XEngine>()->
+            GetSynchronization()->
+            WaitForRenderCommandResult<SGPUBufferResource>();
+    else
+        return SGPUBufferResource::Invalid();
 }
 
 void triton::CRenderCommandProxy::WriteBuffer(
     const SGPUBufferResource& buffer,
-    usize offset,
-    const u8* data,
-    usize byte_size
+    types::usize offset,
+    const types::u8* data,
+    types::usize byte_size,
+    boolean waitForResult
 )
 {
     _context->GetSubsystem<XEngine>()->GetRenderCommandRecorder()->PushCommand(SRenderCommand(
-        ERenderCommand::WRITE_BUFFER,
+        ERenderCommand::WriteBuffer,
         (cpuword)&buffer,
         (cpuword)offset,
         (cpuword)data,
         (cpuword)byte_size
     ));
 
-    _context->GetSubsystem<XEngine>()->
-        GetSynchronization()->
-        WaitForRenderCommandResult<void*>();
+    if (waitForResult == True)
+        _context->GetSubsystem<XEngine>()->
+            GetSynchronization()->
+            WaitForRenderCommandResult<void*>();
 }
 
-void triton::CRenderCommandProxy::DestroyBuffer(SGPUBufferResource& buffer)
+void triton::CRenderCommandProxy::WriteBufferImmediate(
+    const SGPUBufferResource& buffer,
+    usize offset,
+    const u8* data,
+    usize byte_size,
+    boolean waitForResult
+)
+{
+    _context->GetSubsystem<XEngine>()->GetRenderCommandRecorder()->PushCommand(SRenderCommand(
+        ERenderCommand::WriteBufferImmediate,
+        (cpuword)&buffer,
+        (cpuword)offset,
+        (cpuword)data,
+        (cpuword)byte_size
+    ));
+
+    if (waitForResult == True)
+        _context->GetSubsystem<XEngine>()->
+            GetSynchronization()->
+            WaitForRenderCommandResult<void*>();
+}
+
+void triton::CRenderCommandProxy::DestroyBuffer(SGPUBufferResource& buffer, boolean waitForResult)
 {
     _context->GetSubsystem<XEngine>()->GetRenderCommandRecorder()->PushCommand(SRenderCommand(
         ERenderCommand::DESTROY_BUFFER,
         (cpuword)&buffer
     ));
 
-    _context->GetSubsystem<XEngine>()->
-        GetSynchronization()->
-        WaitForRenderCommandResult<void*>();
+    if (waitForResult == True)
+        _context->GetSubsystem<XEngine>()->
+            GetSynchronization()->
+            WaitForRenderCommandResult<void*>();
 }
 
 triton::SGPUShaderResource triton::CRenderCommandProxy::CreateShader(
     EShaderStageBit stage_mask,
-    const SShaderBytecodeFiles& files
+    const SShaderBytecodeFiles& files,
+    boolean waitForResult
 )
 {
     _context->GetSubsystem<XEngine>()->GetRenderCommandRecorder()->PushCommand(SRenderCommand(
@@ -72,25 +102,30 @@ triton::SGPUShaderResource triton::CRenderCommandProxy::CreateShader(
         (cpuword)&files
     ));
 
-    return _context->GetSubsystem<XEngine>()->
-        GetSynchronization()->
-        WaitForRenderCommandResult<SGPUShaderResource>();
+    if (waitForResult == True)
+        return _context->GetSubsystem<XEngine>()->
+            GetSynchronization()->
+            WaitForRenderCommandResult<SGPUShaderResource>();
+    else
+        return SGPUShaderResource::Invalid();
 }
 
-void triton::CRenderCommandProxy::DestroyShader(SGPUShaderResource& shader)
+void triton::CRenderCommandProxy::DestroyShader(SGPUShaderResource& shader, boolean waitForResult)
 {
     _context->GetSubsystem<XEngine>()->GetRenderCommandRecorder()->PushCommand(SRenderCommand(
         ERenderCommand::DESTROY_SHADER,
         (cpuword)&shader
     ));
-
-    _context->GetSubsystem<XEngine>()->
-        GetSynchronization()->
-        WaitForRenderCommandResult<void*>();
+    
+    if (waitForResult == True)
+        _context->GetSubsystem<XEngine>()->
+            GetSynchronization()->
+            WaitForRenderCommandResult<void*>();
 }
 
 triton::SGPUBindingGroupLayoutResource triton::CRenderCommandProxy::CreateBindingGroupLayout(
-    const std::vector<SRenderBindingGroupBinding>& bindings
+    const std::vector<SRenderBindingGroupBinding>& bindings,
+    boolean waitForResult
 )
 {
     _context->GetSubsystem<XEngine>()->GetRenderCommandRecorder()->PushCommand(SRenderCommand(
@@ -98,28 +133,36 @@ triton::SGPUBindingGroupLayoutResource triton::CRenderCommandProxy::CreateBindin
         (cpuword)&bindings
     ));
 
-    return _context->GetSubsystem<XEngine>()->
-        GetSynchronization()->
-        WaitForRenderCommandResult<SGPUBindingGroupLayoutResource>();
+    if (waitForResult == True)
+        return _context->GetSubsystem<XEngine>()->
+            GetSynchronization()->
+            WaitForRenderCommandResult<SGPUBindingGroupLayoutResource>();
+    else
+        return SGPUBindingGroupLayoutResource::Invalid();
 }
 
-void triton::CRenderCommandProxy::DestroyBindingGroupLayout(SGPUBindingGroupLayoutResource& binding_group_layout)
+void triton::CRenderCommandProxy::DestroyBindingGroupLayout(
+    SGPUBindingGroupLayoutResource& binding_group_layout,
+    boolean waitForResult
+)
 {
     _context->GetSubsystem<XEngine>()->GetRenderCommandRecorder()->PushCommand(SRenderCommand(
         ERenderCommand::DestroyBindingGroupLayout,
         (cpuword)&binding_group_layout
     ));
 
-    _context->GetSubsystem<XEngine>()->
-        GetSynchronization()->
-        WaitForRenderCommandResult<void*>();
+    if (waitForResult == True)
+        _context->GetSubsystem<XEngine>()->
+            GetSynchronization()->
+            WaitForRenderCommandResult<void*>();
 }
 
 triton::SGPUBindingGroupResource triton::CRenderCommandProxy::CreateBindingGroup(
     u32 index,
     const SGPUBindingGroupLayoutResource& layout,
     const std::vector<SRenderBindingGroupBinding>& buffers_to_bind,
-    const std::vector<SRenderBindingGroupBinding>& textures_to_bind
+    const std::vector<SRenderBindingGroupBinding>& textures_to_bind,
+    boolean waitForResult
 )
 {
     _context->GetSubsystem<XEngine>()->GetRenderCommandRecorder()->PushCommand(SRenderCommand(
@@ -130,21 +173,25 @@ triton::SGPUBindingGroupResource triton::CRenderCommandProxy::CreateBindingGroup
         (cpuword)&textures_to_bind
     ));
 
-    return _context->GetSubsystem<XEngine>()->
-        GetSynchronization()->
-        WaitForRenderCommandResult<SGPUBindingGroupResource>();
+    if (waitForResult == True)
+        return _context->GetSubsystem<XEngine>()->
+            GetSynchronization()->
+            WaitForRenderCommandResult<SGPUBindingGroupResource>();
+    else
+        return SGPUBindingGroupResource::Invalid();
 }
 
-void triton::CRenderCommandProxy::DestroyBindingGroup(SGPUBindingGroupResource& binding_group)
+void triton::CRenderCommandProxy::DestroyBindingGroup(SGPUBindingGroupResource& binding_group, boolean waitForResult)
 {
     _context->GetSubsystem<XEngine>()->GetRenderCommandRecorder()->PushCommand(SRenderCommand(
         ERenderCommand::DestroyBindingGroup,
         (cpuword)&binding_group
     ));
 
-    _context->GetSubsystem<XEngine>()->
-        GetSynchronization()->
-        WaitForRenderCommandResult<void*>();
+    if (waitForResult == True)
+        _context->GetSubsystem<XEngine>()->
+            GetSynchronization()->
+            WaitForRenderCommandResult<void*>();
 }
 
 triton::SGPUPipelineResource triton::CRenderCommandProxy::CreatePipeline(
@@ -155,7 +202,8 @@ triton::SGPUPipelineResource triton::CRenderCommandProxy::CreatePipeline(
     std::optional<std::reference_wrapper<SGPURenderTargetResource>> renderTarget,
     const std::optional<std::reference_wrapper<SGPURenderPassResource>> renderPass,
     ERenderPrimitiveTopology primitiveTopology,
-    EVertexBufferFormat vertexBufferFormat
+    EVertexBufferFormat vertexBufferFormat,
+    boolean waitForResult
 )
 {
     _context->GetSubsystem<XEngine>()->GetRenderCommandRecorder()->PushCommand(SRenderCommand(
@@ -170,21 +218,25 @@ triton::SGPUPipelineResource triton::CRenderCommandProxy::CreatePipeline(
         (cpuword)vertexBufferFormat
     ));
 
-    return _context->GetSubsystem<XEngine>()->
-        GetSynchronization()->
-        WaitForRenderCommandResult<SGPUPipelineResource>();
+    if (waitForResult == True)
+        return _context->GetSubsystem<XEngine>()->
+            GetSynchronization()->
+            WaitForRenderCommandResult<SGPUPipelineResource>();
+    else
+        return SGPUPipelineResource::Invalid();
 }
 
-void triton::CRenderCommandProxy::DestroyPipeline(SGPUPipelineResource& pipeline)
+void triton::CRenderCommandProxy::DestroyPipeline(SGPUPipelineResource& pipeline, boolean waitForResult)
 {
     _context->GetSubsystem<XEngine>()->GetRenderCommandRecorder()->PushCommand(SRenderCommand(
         ERenderCommand::DESTROY_PIPELINE,
         (cpuword)&pipeline
     ));
 
-    _context->GetSubsystem<XEngine>()->
-        GetSynchronization()->
-        WaitForRenderCommandResult<void*>();
+    if (waitForResult == True)
+        _context->GetSubsystem<XEngine>()->
+            GetSynchronization()->
+            WaitForRenderCommandResult<void*>();
 }
 
 triton::SGPURenderPassResource triton::CRenderCommandProxy::CreateRenderPass(
@@ -193,7 +245,8 @@ triton::SGPURenderPassResource triton::CRenderCommandProxy::CreateRenderPass(
     const cVector4& clear_color,
     const f32 clear_depth,
     const std::vector<ERenderResourceUsage>& src_render_target_attachments_usage,
-    const std::vector<ERenderResourceUsage>& dst_render_target_attachments_usage
+    const std::vector<ERenderResourceUsage>& dst_render_target_attachments_usage,
+    boolean waitForResult
 )
 {
     _context->GetSubsystem<XEngine>()->GetRenderCommandRecorder()->PushCommand(SRenderCommand(
@@ -206,26 +259,31 @@ triton::SGPURenderPassResource triton::CRenderCommandProxy::CreateRenderPass(
         (cpuword)&dst_render_target_attachments_usage
     ));
 
-    return _context->GetSubsystem<XEngine>()->
-        GetSynchronization()->
-        WaitForRenderCommandResult<SGPURenderPassResource>();
+    if (waitForResult == True)
+        return _context->GetSubsystem<XEngine>()->
+            GetSynchronization()->
+            WaitForRenderCommandResult<SGPURenderPassResource>();
+    else
+        return SGPURenderPassResource::Invalid();
 }
 
-void triton::CRenderCommandProxy::DestroyRenderPass(const SGPURenderPassResource& render_pass)
+void triton::CRenderCommandProxy::DestroyRenderPass(const SGPURenderPassResource& render_pass, boolean waitForResult)
 {
     _context->GetSubsystem<XEngine>()->GetRenderCommandRecorder()->PushCommand(SRenderCommand(
         ERenderCommand::DESTROY_RENDER_PASS,
         (cpuword)&render_pass
     ));
 
-    _context->GetSubsystem<XEngine>()->
-        GetSynchronization()->
-        WaitForRenderCommandResult<void*>();
+    if (waitForResult == True)
+        _context->GetSubsystem<XEngine>()->
+            GetSynchronization()->
+            WaitForRenderCommandResult<void*>();
 }
 
 triton::SGPURenderTargetResource triton::CRenderCommandProxy::CreateRenderTarget(
     const std::vector<std::reference_wrapper<SGPUTextureResource>>& color_attachments,
-    const SGPUTextureResource& depth_attachment
+    const SGPUTextureResource& depth_attachment,
+    boolean waitForResult
 )
 {
     _context->GetSubsystem<XEngine>()->GetRenderCommandRecorder()->PushCommand(SRenderCommand(
@@ -235,21 +293,25 @@ triton::SGPURenderTargetResource triton::CRenderCommandProxy::CreateRenderTarget
         (cpuword)&depth_attachment
     ));
 
-    return _context->GetSubsystem<XEngine>()->
-        GetSynchronization()->
-        WaitForRenderCommandResult<SGPURenderTargetResource>();
+    if (waitForResult == True)
+        return _context->GetSubsystem<XEngine>()->
+            GetSynchronization()->
+            WaitForRenderCommandResult<SGPURenderTargetResource>();
+    else
+        return SGPURenderTargetResource::Invalid();
 }
 
-void triton::CRenderCommandProxy::DestroyRenderTarget(const SGPURenderTargetResource& render_target)
+void triton::CRenderCommandProxy::DestroyRenderTarget(const SGPURenderTargetResource& render_target, boolean waitForResult)
 {
     _context->GetSubsystem<XEngine>()->GetRenderCommandRecorder()->PushCommand(SRenderCommand(
         ERenderCommand::DESTROY_RENDER_TARGET,
         (cpuword)&render_target
     ));
 
-    _context->GetSubsystem<XEngine>()->
-        GetSynchronization()->
-        WaitForRenderCommandResult<void*>();
+    if (waitForResult == True)
+        _context->GetSubsystem<XEngine>()->
+            GetSynchronization()->
+            WaitForRenderCommandResult<void*>();
 }
 
 triton::SGPUTextureResource triton::CRenderCommandProxy::CreateTexture(
@@ -257,7 +319,8 @@ triton::SGPUTextureResource triton::CRenderCommandProxy::CreateTexture(
     ETextureFormat format,
     ETextureUsageBit usage_mask,
     ETextureDimension dimension,
-    const cVector3& size
+    const cVector3& size,
+    boolean waitForResult
 )
 {
     cVector3* size_ptr = new cVector3(size);
@@ -271,16 +334,23 @@ triton::SGPUTextureResource triton::CRenderCommandProxy::CreateTexture(
         (cpuword)size_ptr
     ));
 
-    SGPUTextureResource result = _context->GetSubsystem<XEngine>()->
-        GetSynchronization()->
-        WaitForRenderCommandResult<SGPUTextureResource>();
+    if (waitForResult == True)
+    {
+        SGPUTextureResource result = _context->GetSubsystem<XEngine>()->
+            GetSynchronization()->
+            WaitForRenderCommandResult<SGPUTextureResource>();
 
-    delete size_ptr;
+        delete size_ptr;
 
-    return result;
+        return result;
+    }
+    else
+    {
+        return SGPUTextureResource::Invalid();
+    }
 }
 
-void triton::CRenderCommandProxy::WriteTexture(const SGPUTextureResource& texture, const void* data)
+void triton::CRenderCommandProxy::WriteTexture(const SGPUTextureResource& texture, const void* data, boolean waitForResult)
 {
     _context->GetSubsystem<XEngine>()->GetRenderCommandRecorder()->PushCommand(SRenderCommand(
         ERenderCommand::WRITE_TEXTURE,
@@ -288,39 +358,43 @@ void triton::CRenderCommandProxy::WriteTexture(const SGPUTextureResource& textur
         (cpuword)data
     ));
 
-    _context->GetSubsystem<XEngine>()->
-        GetSynchronization()->
-        WaitForRenderCommandResult<void*>();
+    if (waitForResult == True)
+        _context->GetSubsystem<XEngine>()->
+            GetSynchronization()->
+            WaitForRenderCommandResult<void*>();
 }
 
-void triton::CRenderCommandProxy::GenerateTextureMips(const SGPUTextureResource& texture)
+void triton::CRenderCommandProxy::GenerateTextureMips(const SGPUTextureResource& texture, boolean waitForResult)
 {
     _context->GetSubsystem<XEngine>()->GetRenderCommandRecorder()->PushCommand(SRenderCommand(
         ERenderCommand::GENERATE_TEXTURE_MIPS,
         (cpuword)&texture
     ));
 
-    _context->GetSubsystem<XEngine>()->
-        GetSynchronization()->
-        WaitForRenderCommandResult<void*>();
+    if (waitForResult == True)
+        _context->GetSubsystem<XEngine>()->
+            GetSynchronization()->
+            WaitForRenderCommandResult<void*>();
 }
 
-void triton::CRenderCommandProxy::DestroyTexture(const SGPUTextureResource& texture)
+void triton::CRenderCommandProxy::DestroyTexture(const SGPUTextureResource& texture, boolean waitForResult)
 {
     _context->GetSubsystem<XEngine>()->GetRenderCommandRecorder()->PushCommand(SRenderCommand(
         ERenderCommand::DESTROY_TEXTURE,
         (cpuword)&texture
     ));
 
-    _context->GetSubsystem<XEngine>()->
-        GetSynchronization()->
-        WaitForRenderCommandResult<void*>();
+    if (waitForResult == True)
+        _context->GetSubsystem<XEngine>()->
+            GetSynchronization()->
+            WaitForRenderCommandResult<void*>();
 }
 
 void triton::CRenderCommandProxy::Dispatch(
     const SGPUPipelineResource& pipeline,
     const std::vector<SGPUBindingGroupResource>& binding_groups,
-    const cVector3& work_group_count
+    const cVector3& work_group_count,
+    boolean waitForResult
 )
 {
     _context->GetSubsystem<XEngine>()->GetRenderCommandRecorder()->PushCommand(SRenderCommand(
@@ -331,29 +405,36 @@ void triton::CRenderCommandProxy::Dispatch(
         (cpuword)work_group_count.GetY(),
         (cpuword)work_group_count.GetZ()
     ));
+
+    if (waitForResult == True)
+        _context->GetSubsystem<XEngine>()->
+            GetSynchronization()->
+            WaitForRenderCommandResult<void*>();
 }
 
-void triton::CRenderCommandProxy::FinalizeSwapchain(const SGPUTextureResource& present_texture)
+void triton::CRenderCommandProxy::FinalizeSwapchain(const SGPUTextureResource& present_texture, boolean waitForResult)
 {
     _context->GetSubsystem<XEngine>()->GetRenderCommandRecorder()->PushCommand(SRenderCommand(
         ERenderCommand::FinalizeSwapchain,
         (cpuword)&present_texture
     ));
 
-    _context->GetSubsystem<XEngine>()->
-        GetSynchronization()->
-        WaitForRenderCommandResult<void*>();
+    if (waitForResult == True)
+        _context->GetSubsystem<XEngine>()->
+            GetSynchronization()->
+            WaitForRenderCommandResult<void*>();
 }
 
-void triton::CRenderCommandProxy::ReleaseSwapchainResources()
+void triton::CRenderCommandProxy::ReleaseSwapchainResources(boolean waitForResult)
 {
     _context->GetSubsystem<XEngine>()->GetRenderCommandRecorder()->PushCommand(SRenderCommand(
         ERenderCommand::ReleaseSwapchainResources
     ));
 
-    _context->GetSubsystem<XEngine>()->
-        GetSynchronization()->
-        WaitForRenderCommandResult<void*>();
+    if (waitForResult == True)
+        _context->GetSubsystem<XEngine>()->
+            GetSynchronization()->
+            WaitForRenderCommandResult<void*>();
 }
 
 void triton::CRenderCommandProxy::ExecuteBufferBarrier(
@@ -361,7 +442,8 @@ void triton::CRenderCommandProxy::ExecuteBufferBarrier(
     ERenderPipelineStageBit src_stage,
     ERenderPipelineStageBit dst_stage,
     ERenderResourceAccessBit src_access,
-    ERenderResourceAccessBit dst_access
+    ERenderResourceAccessBit dst_access,
+    boolean waitForResult
 )
 {
     _context->GetSubsystem<XEngine>()->GetRenderCommandRecorder()->PushCommand(SRenderCommand(
@@ -372,4 +454,9 @@ void triton::CRenderCommandProxy::ExecuteBufferBarrier(
         (cpuword)src_access,
         (cpuword)dst_access
     ));
+
+    if (waitForResult == True)
+        _context->GetSubsystem<XEngine>()->
+            GetSynchronization()->
+            WaitForRenderCommandResult<void*>();
 }

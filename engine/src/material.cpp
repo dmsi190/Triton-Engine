@@ -41,7 +41,7 @@ triton::XMaterial::XMaterial(
     bindings->push_back({ 2, ERenderBindingGroupBindingType::TextureSampler, EShaderStageBit::Pixel, nullptr });
     bindings->push_back({ 3, ERenderBindingGroupBindingType::TextureSampler, EShaderStageBit::Pixel, nullptr });
 
-    _gpuBindingGroupLayout = CRenderCommandProxy::CreateBindingGroupLayout(*bindings);
+    _gpuBindingGroupLayout = CRenderCommandProxy::CreateBindingGroupLayout(*bindings, True);
 
     delete bindings;
 
@@ -91,7 +91,8 @@ triton::XMaterial::XMaterial(
         1,
         _gpuBindingGroupLayout,
         *buffersToBind,
-        *texturesToBind
+        *texturesToBind,
+        True
     );
 
     delete texturesToBind;

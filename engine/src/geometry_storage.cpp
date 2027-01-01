@@ -24,8 +24,8 @@ std::optional<triton::SGeometryView> triton::XGeometryStorage::Store(
         const usize vertices_byte_size = sizeof(SRigidVertexGPULayout) * vertex_count;
         const usize indices_byte_size = sizeof(u32) * index_count;
 
-        CGraphicsBuffers::GetRigidVertexBuffer()->Write(_rigid_vertex_buffer_cursor, vertices, vertices_byte_size);
-        CGraphicsBuffers::GetRigidIndexBuffer()->Write(_rigid_index_buffer_cursor, indices, indices_byte_size);
+        CGraphicsBuffers::GetRigidVertexBuffer()->WriteImmediate(_rigid_vertex_buffer_cursor, vertices, vertices_byte_size);
+        CGraphicsBuffers::GetRigidIndexBuffer()->WriteImmediate(_rigid_index_buffer_cursor, indices, indices_byte_size);
 
         const usize vertex_element_offset = _rigid_vertex_buffer_cursor / sizeof(SRigidVertexGPULayout);
         const usize index_element_offset = _rigid_index_buffer_cursor / sizeof(u32);
@@ -51,8 +51,8 @@ std::optional<triton::SGeometryView> triton::XGeometryStorage::Store(
         const usize vertices_byte_size = sizeof(SSkinnedVertexGPULayout) * vertex_count;
         const usize indices_byte_size = sizeof(u32) * index_count;
 
-        CGraphicsBuffers::GetSkinnedVertexBuffer()->Write(_skinned_vertex_buffer_cursor, vertices, vertices_byte_size);
-        CGraphicsBuffers::GetSkinnedIndexBuffer()->Write(_skinned_index_buffer_cursor, indices, indices_byte_size);
+        CGraphicsBuffers::GetSkinnedVertexBuffer()->WriteImmediate(_skinned_vertex_buffer_cursor, vertices, vertices_byte_size);
+        CGraphicsBuffers::GetSkinnedIndexBuffer()->WriteImmediate(_skinned_index_buffer_cursor, indices, indices_byte_size);
 
         const usize vertex_element_offset = _skinned_vertex_buffer_cursor / sizeof(SSkinnedVertexGPULayout);
         const usize index_element_offset = _skinned_index_buffer_cursor / sizeof(u32);

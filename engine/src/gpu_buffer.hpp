@@ -45,6 +45,8 @@ namespace triton
 
 		void Write(types::usize offset, const types::u8* data, types::usize byte_size);
 
+		void WriteImmediate(types::usize offset, const types::u8* data, types::usize byte_size);
+
 		GPUBufferStagingIndex AcquireStagingIndex();
 
 		SGPUBufferFrame AcquireStagingFrame(types::usize count);

@@ -105,14 +105,15 @@ triton::XRenderPassCulling::XRenderPassCulling(const SMemAlloc& mem_alloc, cCont
         )
     );
 
-    _binding_group_layout = CRenderCommandProxy::CreateBindingGroupLayout(*bindings);
+    _binding_group_layout = CRenderCommandProxy::CreateBindingGroupLayout(*bindings, True);
 
     _binding_groups.push_back(
         CRenderCommandProxy::CreateBindingGroup(
             0,
             _binding_group_layout,
             *bindings,
-            {}
+            {},
+            True
         )
     );
 
@@ -126,7 +127,13 @@ triton::XRenderPassCulling::XRenderPassCulling(const SMemAlloc& mem_alloc, cCont
     _pipeline = CRenderCommandProxy::CreatePipeline(
         _shader->GetGPUResource(),
         *binding_group_layouts,
-        False
+        False,
+        std::nullopt,
+        std::nullopt,
+        std::nullopt,
+        ERenderPrimitiveTopology::Unknown,
+        EVertexBufferFormat::Unknown,
+        True
     );
 
     delete binding_group_layouts;
@@ -134,9 +141,9 @@ triton::XRenderPassCulling::XRenderPassCulling(const SMemAlloc& mem_alloc, cCont
 
 triton::XRenderPassCulling::~XRenderPassCulling()
 {
-    CRenderCommandProxy::DestroyPipeline(_pipeline);
-    CRenderCommandProxy::DestroyBindingGroup(_binding_groups.at(0));
-    CRenderCommandProxy::DestroyBindingGroupLayout(_binding_group_layout);
+    CRenderCommandProxy::DestroyPipeline(_pipeline, True);
+    CRenderCommandProxy::DestroyBindingGroup(_binding_groups.at(0), True);
+    CRenderCommandProxy::DestroyBindingGroupLayout(_binding_group_layout, True);
 
     CCreator::Destroy<XShader>(_shader);
 
@@ -169,6 +176,30 @@ void triton::XRenderPassCulling::Render()
         return;
 
     const cVector3 dispatch_count = cVector3(x, y, z);
+
+    const u32 zero32 = 0;
+
+    CRenderCommandProxy::ExecuteBufferBarrier(
+        CGraphicsBuffers::GetDrawCommandMainBuffer()->GetGPUResource(),
+        ERenderPipelineStageBit::DrawIndirect,
+        ERenderPipelineStageBit::Transfer,
+        ERenderResourceAccessBit::IndirectCommandRead,
+        ERenderResourceAccessBit::TransferWrite
+    );
+
+    CGraphicsBuffers::GetDrawCommandMainBuffer()->Write(
+        0,
+        (u8*)&zero32,
+        sizeof(u32)
+    );
+
+    CRenderCommandProxy::ExecuteBufferBarrier(
+        CGraphicsBuffers::GetDrawCommandMainBuffer()->GetGPUResource(),
+        ERenderPipelineStageBit::Transfer,
+        ERenderPipelineStageBit::Compute,
+        ERenderResourceAccessBit::TransferWrite,
+        ERenderResourceAccessBit::ShaderWrite
+    );
 
     CRenderCommandProxy::Dispatch(
         _pipeline,

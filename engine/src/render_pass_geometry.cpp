@@ -44,7 +44,8 @@ triton::XRenderPassGeometry::XRenderPassGeometry(
         clearColor,
         clearDepth,
         srcAttachmentsUsage,
-        dstAttachmentsUsage
+        dstAttachmentsUsage,
+        True
     );    
 
     std::vector<SRenderBindingGroupBinding>* buffer_binding_group_bindings =
@@ -83,7 +84,12 @@ triton::XRenderPassGeometry::XRenderPassGeometry(
         )
     );
 
-    _gpuBindingGroupLayouts.push_back(CRenderCommandProxy::CreateBindingGroupLayout(*buffer_binding_group_bindings));
+    _gpuBindingGroupLayouts.push_back(
+        CRenderCommandProxy::CreateBindingGroupLayout(
+            *buffer_binding_group_bindings,
+            True
+        )
+    );
 
     std::vector<SRenderBindingGroupBinding>* texture_binding_group_bindings =
         new std::vector<SRenderBindingGroupBinding>();
@@ -98,14 +104,20 @@ triton::XRenderPassGeometry::XRenderPassGeometry(
             )
         );
 
-    _gpuBindingGroupLayouts.push_back(CRenderCommandProxy::CreateBindingGroupLayout(*texture_binding_group_bindings));
+    _gpuBindingGroupLayouts.push_back(
+        CRenderCommandProxy::CreateBindingGroupLayout(
+            *texture_binding_group_bindings,
+            True
+        )
+    );
 
     _gpuBindingGroupBuffersArrays[0].push_back(
         CRenderCommandProxy::CreateBindingGroup(
             0,
             _gpuBindingGroupLayouts[0],
             *buffer_binding_group_bindings,
-            *texture_binding_group_bindings
+            *texture_binding_group_bindings,
+            True
         )
     );
 
@@ -124,18 +136,19 @@ triton::XRenderPassGeometry::XRenderPassGeometry(
         (SGPURenderTargetResource&)render_target_resource,
         _gpu_render_pass,
         primitiveTopology,
-        EVertexBufferFormat::Rigid
+        EVertexBufferFormat::Rigid,
+        True
     );
 }
 
 triton::XRenderPassGeometry::~XRenderPassGeometry()
 {
-    CRenderCommandProxy::DestroyPipeline(_gpuPipeline);
+    CRenderCommandProxy::DestroyPipeline(_gpuPipeline, True);
 
     for (auto& gpuBindingGroupLayout : _gpuBindingGroupLayouts)
-        CRenderCommandProxy::DestroyBindingGroupLayout(gpuBindingGroupLayout);
+        CRenderCommandProxy::DestroyBindingGroupLayout(gpuBindingGroupLayout, True);
 
-    CRenderCommandProxy::DestroyRenderPass(_gpu_render_pass);
+    CRenderCommandProxy::DestroyRenderPass(_gpu_render_pass, True);
 }
 
 void triton::XRenderPassGeometry::UpdateRenderGroups(const std::vector<XRenderGroup*>& render_groups_to_draw)
@@ -340,14 +353,6 @@ void triton::XRenderPassGeometry::Draw()
     _context->GetSubsystem<XEngine>()->GetRenderCommandRecorder()->PushCommand(SRenderCommand(
         ERenderCommand::EndRenderPass
     ));
-
-    CRenderCommandProxy::ExecuteBufferBarrier(
-        CGraphicsBuffers::GetDrawCommandMainBuffer()->GetGPUResource(),
-        ERenderPipelineStageBit::DrawIndirect,
-        ERenderPipelineStageBit::Compute,
-        ERenderResourceAccessBit::IndirectCommandRead,
-        ERenderResourceAccessBit::ShaderWrite
-    );
 }
 
 void triton::XRenderPassGeometry::Unbind()

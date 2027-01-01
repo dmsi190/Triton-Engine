@@ -99,6 +99,13 @@ namespace triton
 			types::usize data_byte_size
 		) override final;
 
+		void WriteBufferImmediate(
+			const SGPUBufferResource& buffer,
+			types::usize offset,
+			const types::u8* data,
+			types::usize data_byte_size
+		) override final;
+
 		void DestroyBuffer(SGPUBufferResource& buffer) override final;
 
 		SGPURenderTargetResource CreateRenderTarget(

@@ -21,7 +21,8 @@ triton::XShader::XShader(
 
 	_gpu_shader = CRenderCommandProxy::CreateShader(
 		stageMask,
-		bytecodeFiles
+		bytecodeFiles,
+		True
 	);
 }
 
@@ -29,5 +30,5 @@ triton::XShader::~XShader()
 {
 	CThreadGuard::AssertMain();
 
-	CRenderCommandProxy::DestroyShader(_gpu_shader);
+	CRenderCommandProxy::DestroyShader(_gpu_shader, True);
 }

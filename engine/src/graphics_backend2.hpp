@@ -87,7 +87,14 @@ namespace triton
 			const types::u8* data,
 			types::usize data_byte_size
 		) = 0;
-		
+
+		virtual void WriteBufferImmediate(
+			const SGPUBufferResource& buffer,
+			types::usize offset,
+			const types::u8* data,
+			types::usize data_byte_size
+		) = 0;
+
 		virtual void DestroyBuffer(SGPUBufferResource& buffer) = 0;
 
 		virtual SGPURenderTargetResource CreateRenderTarget(

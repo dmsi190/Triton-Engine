@@ -563,6 +563,27 @@ void triton::BGraphicsBackend2Vulkan::WriteBuffer(
 		offset + data_byte_size > buffer.byte_size)
 		return;
 
+	vkCmdUpdateBuffer(
+		_frameCommandBuffers[_currentFrame],
+		(VkBuffer)buffer.instance,
+		offset,
+		data_byte_size,
+		data
+	);
+}
+
+void triton::BGraphicsBackend2Vulkan::WriteBufferImmediate(
+	const SGPUBufferResource& buffer,
+	usize offset,
+	const u8* data,
+	usize data_byte_size
+)
+{
+	if (buffer.IsValid() == False ||
+		!data_byte_size ||
+		offset + data_byte_size > buffer.byte_size)
+		return;
+
 	{
 		ResetCommandBuffer(ERenderCommandBufferType::Secondary, ERenderCommandBufferResetOption::Clear);
 		ResetCommandBuffer(ERenderCommandBufferType::Secondary, ERenderCommandBufferResetOption::Begin);
@@ -575,13 +596,13 @@ void triton::BGraphicsBackend2Vulkan::WriteBuffer(
 				(dword)ERenderPipelineStageBit::Vertex |
 				(dword)ERenderPipelineStageBit::Pixel |
 				(dword)ERenderPipelineStageBit::Compute
-			),
+				),
 			ERenderPipelineStageBit::Transfer,
 			(ERenderResourceAccessBit)(
 				(dword)ERenderResourceAccessBit::IndexRead |
 				(dword)ERenderResourceAccessBit::ShaderRead |
 				(dword)ERenderResourceAccessBit::ShaderWrite
-			),
+				),
 			ERenderResourceAccessBit::TransferWrite
 		);
 
@@ -656,13 +677,13 @@ void triton::BGraphicsBackend2Vulkan::WriteBuffer(
 				(dword)ERenderPipelineStageBit::Vertex |
 				(dword)ERenderPipelineStageBit::Pixel |
 				(dword)ERenderPipelineStageBit::Compute
-			),
+				),
 			ERenderResourceAccessBit::TransferWrite,
 			(ERenderResourceAccessBit)(
 				(dword)ERenderResourceAccessBit::IndexRead |
 				(dword)ERenderResourceAccessBit::ShaderRead |
 				(dword)ERenderResourceAccessBit::ShaderWrite
-			)
+				)
 		);
 
 		ResetCommandBuffer(ERenderCommandBufferType::Secondary, ERenderCommandBufferResetOption::End);

@@ -465,7 +465,7 @@ void triton::XGraphics::DestroyRenderPasses()
 
 void triton::XGraphics::ReleaseSwapchainResources()
 {
-    CRenderCommandProxy::ReleaseSwapchainResources();
+    CRenderCommandProxy::ReleaseSwapchainResources(True);
 }
 
 void triton::XGraphics::ExecuteBuiltinPasses()
@@ -488,7 +488,7 @@ triton::XGraphics::XGraphics(const SMemAlloc& mem_alloc, cContext* context) : XS
 
     CreateRenderPasses();
 
-    CRenderCommandProxy::FinalizeSwapchain(swapchain_present_texture);
+    CRenderCommandProxy::FinalizeSwapchain(swapchain_present_texture, True);
 }
 
 triton::XGraphics::~XGraphics()
@@ -516,6 +516,8 @@ void triton::XGraphics::UpdateCamera()
         600,
         0.25f
     );
+
+    _camera->CalculateFrustum();
 }
 
 void triton::XGraphics::FlushBuffers()

@@ -161,9 +161,19 @@ void triton::XRenderThread::ExecuteCommands(
 				//gfxBackend->BindBuffer(*buffer);
 				break;
 			}
-			case ERenderCommand::WRITE_BUFFER:
+			case ERenderCommand::WriteBuffer:
 			{
 				gfxBackend->WriteBuffer(
+					*((SGPUBufferResource*)cmd._args._argA),
+					(usize)cmd._args._argB,
+					(const u8*)cmd._args._argC,
+					(usize)cmd._args._argD
+				);
+				break;
+			}
+			case ERenderCommand::WriteBufferImmediate:
+			{
+				gfxBackend->WriteBufferImmediate(
 					*((SGPUBufferResource*)cmd._args._argA),
 					(usize)cmd._args._argB,
 					(const u8*)cmd._args._argC,

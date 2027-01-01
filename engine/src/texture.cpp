@@ -103,7 +103,7 @@ triton::XTexture::~XTexture()
 	if (_gpuTexture.format == ETextureFormat::Unknown)
 		return;
 
-	CRenderCommandProxy::DestroyTexture(_gpuTexture);
+	CRenderCommandProxy::DestroyTexture(_gpuTexture, True);
 
 	_context->GetBackend<IImageDecoder>()->ReleaseImage(_image);
 }
@@ -123,7 +123,8 @@ void triton::XTexture::CreateOnGpu(
 		format,
 		usageMask,
 		dimension,
-		size
+		size,
+		True
 	);
 
 	const usize dataByteSize =
@@ -132,13 +133,13 @@ void triton::XTexture::CreateOnGpu(
 		size.GetZ() *
 		TextureFormatToChannelCount(format);
 
-	CRenderCommandProxy::WriteTexture(_gpuTexture, data);
+	CRenderCommandProxy::WriteTexture(_gpuTexture, data, True);
 }
 
 void triton::XTexture::GenerateMips()
 {
 	if (_gpuTexture.format == ETextureFormat::RGBA8_SRGB_Mips)
-		CRenderCommandProxy::GenerateTextureMips(_gpuTexture);
+		CRenderCommandProxy::GenerateTextureMips(_gpuTexture, True);
 }
 
 usize triton::XTexture::TextureFormatToChannelCount(ETextureFormat textureFormat)
