@@ -343,4 +343,5 @@ void triton::XInputBackendSDL::InitializeKeyMap()
     _keyMap.emplace(SDL_SCANCODE_A, EKeyCode::A);
     _keyMap.emplace(SDL_SCANCODE_S, EKeyCode::S);
     _keyMap.emplace(SDL_SCANCODE_D, EKeyCode::D);
+    _keyMap.emplace(SDL_SCANCODE_F, EKeyCode::F);
 }

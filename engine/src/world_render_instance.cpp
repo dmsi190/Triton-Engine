@@ -34,8 +34,8 @@ void triton::SRenderInstance::SetWorldMatrix(
 }
 
 void triton::SRenderInstance::SetBoundingRadius(
-	ERenderInstanceMotionType motion_type, 
-	f32 radius
+	ERenderInstanceMotionType motion_type,
+	types::f32 radius
 )
 {
 	WriteStaging(

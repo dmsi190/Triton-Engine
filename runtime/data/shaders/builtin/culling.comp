@@ -91,19 +91,26 @@ layout(set = 0, binding = 11, std430) readonly buffer DynamicInstanceBuffer
 
 shared DrawCommand render_group_candidate;
 
-bool IsFrustumCulled(in vec3 instance_world_position, in float instance_bounding_radius, in Camera camera)
+bool IsFrustumCulled(
+    in vec3 instance_world_position,
+    in float instance_bounding_radius,
+    in float instance_max_scale,
+    in Camera camera
+)
 {
-    if (dot(instance_world_position, camera.left_plane.xyz) + camera.left_plane.w < -instance_bounding_radius)
+    const float scaled_radius = instance_bounding_radius * instance_max_scale;
+
+    if (dot(instance_world_position, camera.left_plane.xyz) + camera.left_plane.w < -scaled_radius)
         return true;
-    if (dot(instance_world_position, camera.right_plane.xyz) + camera.right_plane.w < -instance_bounding_radius)
+    if (dot(instance_world_position, camera.right_plane.xyz) + camera.right_plane.w < -scaled_radius)
         return true;
-    if (dot(instance_world_position, camera.bottom_plane.xyz) + camera.bottom_plane.w < -instance_bounding_radius)
+    if (dot(instance_world_position, camera.bottom_plane.xyz) + camera.bottom_plane.w < -scaled_radius)
         return true;
-    if (dot(instance_world_position, camera.top_plane.xyz) + camera.top_plane.w < -instance_bounding_radius)
+    if (dot(instance_world_position, camera.top_plane.xyz) + camera.top_plane.w < -scaled_radius)
         return true;
-    if (dot(instance_world_position, camera.near_plane.xyz) + camera.near_plane.w < -instance_bounding_radius)
+    if (dot(instance_world_position, camera.near_plane.xyz) + camera.near_plane.w < -scaled_radius)
         return true;
-    if (dot(instance_world_position, camera.far_plane.xyz) + camera.far_plane.w < -instance_bounding_radius)
+    if (dot(instance_world_position, camera.far_plane.xyz) + camera.far_plane.w < -scaled_radius)
         return true;
 
     return false;
@@ -164,8 +171,17 @@ void main()
 
         vec3 instance_world_position = instance.world_matrix[3].xyz;
         float instance_bounding_radius = instance.bounding_radius;
+        float instance_max_scale = max(
+            length(instance.world_matrix[0].xyz),
+            max(length(instance.world_matrix[1].xyz), length(instance.world_matrix[2].xyz))
+        );
 
-        if (!IsFrustumCulled(instance_world_position, instance_bounding_radius, camera))
+        if (!IsFrustumCulled(
+            instance_world_position,
+            instance_bounding_radius,
+            instance_max_scale,
+            camera
+        ))
         {
             const uint next_visible_instance_id = atomicAdd(render_group_candidate.instance_count, 1);
 

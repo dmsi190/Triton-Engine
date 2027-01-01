@@ -15,6 +15,7 @@ namespace triton
 		W,
 		A,
 		S,
-		D
+		D,
+		F
 	};
 }

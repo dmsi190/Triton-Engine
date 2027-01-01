@@ -11,6 +11,8 @@
 #include "shader.hpp"
 #include "world_render_group.hpp"
 
+#include "input_backend.hpp"
+
 using namespace types;
 
 triton::XRenderPassCulling::XRenderPassCulling(const SMemAlloc& mem_alloc, cContext* context, XShader* shader) :
@@ -176,6 +178,14 @@ void triton::XRenderPassCulling::Render()
         return;
 
     const cVector3 dispatch_count = cVector3(x, y, z);
+
+    static bool toggle = false;
+
+    if (_context->GetBackend<IInputBackend>()->GetKey(EKeyCode::F) == EKeyState::Pressed)
+        toggle = !toggle;
+
+    if (!toggle)
+        return;
 
     CRenderCommandProxy::ExecuteBufferBarrier(
         CGraphicsBuffers::GetDrawCommandMainBuffer()->GetGPUResource(),
