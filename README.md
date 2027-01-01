@@ -7,19 +7,12 @@ Inspired by Urho3D, Wicked Engine, HPL1 Engine, UE4.
 # Features
 - Modern C++20
 - Disk file IO
-- TrueType fonts
 - Memory allocator (UE4-like)
-- Multithreading (separate thread for rendering with double buffering, work queue)
-- Skeletal animations
-- Blinn-Phong and PBR shading models
-- Event subscription/sending
-- PhysX 5.3 physics
-- OpenGL 4.3 rendering
-- OpenAL 1.1 sound
+- Multithreading
+- PBR shading model
+- Vulkan rendering backend
 - Assimp 3D model loading
-- Weighted blended order-independent transparency (WBOIT)
-- Single atlas for textures
-- User-defined GLSL shaders
+- Frustum culling
 
 # Build
 ## Windows
