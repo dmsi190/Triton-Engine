@@ -639,7 +639,7 @@ void triton::BGraphicsBackend2Vulkan::WriteBufferImmediate(
 			if (cur_pos + bytes_to_write > last_pos)
 				bytes_to_write = last_pos - cur_pos;
 
-			memcpy(staging_data, data, bytes_to_write);
+			memcpy(staging_data, data + (cur_pos - offset), bytes_to_write);
 
 			vkUnmapMemory(_logicalDevice.device, staging_memory);
 

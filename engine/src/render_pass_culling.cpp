@@ -177,8 +177,6 @@ void triton::XRenderPassCulling::Render()
 
     const cVector3 dispatch_count = cVector3(x, y, z);
 
-    const u32 zero32 = 0;
-
     CRenderCommandProxy::ExecuteBufferBarrier(
         CGraphicsBuffers::GetDrawCommandMainBuffer()->GetGPUResource(),
         ERenderPipelineStageBit::DrawIndirect,
@@ -205,7 +203,7 @@ void triton::XRenderPassCulling::Render()
 
     CGraphicsBuffers::GetDrawCommandMainBuffer()->Write(
         0,
-        (u8*)&zero32,
+        (u8*)&_zero32,
         sizeof(u32)
     );
 

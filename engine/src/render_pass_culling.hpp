@@ -21,6 +21,7 @@ namespace triton
         std::vector<SGPUBindingGroupResource>           _binding_groups;
         SGPUPipelineResource                            _pipeline;
         std::vector<XRenderGroup*>                      _render_groups_to_cull;
+        types::u32                                      _zero32 = 0;
 
     public:
         explicit XRenderPassCulling(const SMemAlloc& mem_alloc, cContext* context, XShader* shader);
