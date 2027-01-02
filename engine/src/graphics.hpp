@@ -11,9 +11,7 @@ namespace triton
     class XShader;
     class XRenderTarget;
     class XCamera;
-    class XRenderDomain;
-    class XRenderPassCulling;
-    class XRenderPassGeometry;
+    class XRenderPassChain;
 
 	class XGraphics : public XSubsystem
 	{
@@ -21,14 +19,10 @@ namespace triton
 
         XShader*                    _culling_shader;
         XShader*                    _opaque_rigid_phong_shader;
-        XShader*                    _opaque_skinned_phong_shader;
         XShader*                    _opaque_rigid_pbr_shader;
-        XShader*                    _opaque_skinned_pbr_shader;
         XRenderTarget*              _opaque_render_target;
         XCamera*                    _camera;
-        XRenderPassCulling*         _culling_pass;
-        XRenderPassGeometry*        _opaque_rigid_pass;
-        XRenderPassGeometry*        _opaque_skinned_pass;
+        XRenderPassChain*           _render_pass_chain;
 
 	public:
         explicit XGraphics(const SMemAlloc& mem_alloc, cContext* context);
@@ -46,19 +40,9 @@ namespace triton
             return _camera;
         }
 
-        inline XRenderPassCulling* GetCullingPass() const
+        inline XRenderPassChain* GetRenderPassChain() const
         {
-            return _culling_pass;
-        }
-
-        inline XRenderPassGeometry* GetOpaqueRigidPass() const
-        {
-            return _opaque_rigid_pass;
-        }
-
-        inline XRenderPassGeometry* GetOpaqueSkinnedPass() const
-        {
-            return _opaque_skinned_pass;
+            return _render_pass_chain;
         }
 
     private:
@@ -68,7 +52,7 @@ namespace triton
 
         void CreateCamera();
 
-        void CreateRenderPasses();
+        void CreateRenderPassChain();
 
         void DestroyShaders();
 
@@ -76,10 +60,8 @@ namespace triton
 
         void DestroyCamera();
 
-        void DestroyRenderPasses();
+        void DestroyRenderPassChain();
 
         void ReleaseSwapchainResources();
-
-        void ExecuteBuiltinPasses();
 	};
 }

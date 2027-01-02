@@ -5,12 +5,12 @@
 
 using namespace types;
 
-void triton::IRenderPass::Synchronize(const SRenderPassSynchronizationInfo& sync_info)
+void triton::IRenderPass::Synchronize()
 {
-	if (sync_info.enabled == False)
+	if (_sync_info.enabled == False)
 		return;
 
-	for (auto& sync_buffer : sync_info.buffers)
+	for (auto& sync_buffer : _sync_info.buffers)
 	{
 		CRenderCommandProxy::ExecuteBufferBarrier(
 			*(SGPUBufferResource*)sync_buffer.resource,
@@ -21,7 +21,7 @@ void triton::IRenderPass::Synchronize(const SRenderPassSynchronizationInfo& sync
 		);
 	}
 
-	for (auto& sync_texture : sync_info.textures)
+	for (auto& sync_texture : _sync_info.textures)
 	{
 		CRenderCommandProxy::ExecuteImageBarrier(
 			*(SGPUTextureResource*)sync_texture.resource,

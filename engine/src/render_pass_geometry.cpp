@@ -27,10 +27,9 @@ triton::XRenderPassGeometry::XRenderPassGeometry(
     XShader* shader,
     ERenderPrimitiveTopology primitiveTopology,
     const SViewport& viewport,
-    const SRenderPassSynchronizationInfo& pre_sync,
-    const SRenderPassSynchronizationInfo& post_sync
+    const SRenderPassSynchronizationInfo& sync_info
 ) :
-    IRenderPass(mem_alloc, context, ERenderPassType::Geometry, shader, pre_sync, post_sync),
+    IRenderPass(mem_alloc, context, ERenderPassType::Geometry, shader, sync_info),
     _bClearRenderTarget(bClearRenderTarget),
     _renderTarget(render_target),
     _primitiveTopology(primitiveTopology),

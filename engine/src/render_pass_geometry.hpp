@@ -56,8 +56,7 @@ namespace triton
             XShader* shader,
             ERenderPrimitiveTopology primitiveTopology,
             const SViewport& viewport,
-            const SRenderPassSynchronizationInfo& pre_sync,
-            const SRenderPassSynchronizationInfo& post_sync
+            const SRenderPassSynchronizationInfo& sync_info
         );
         ~XRenderPassGeometry() override;
 

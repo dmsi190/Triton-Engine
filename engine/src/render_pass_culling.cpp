@@ -19,10 +19,9 @@ triton::XRenderPassCulling::XRenderPassCulling(
     const SMemAlloc& mem_alloc,
     cContext* context,
     XShader* shader,
-    const SRenderPassSynchronizationInfo& pre_sync,
-    const SRenderPassSynchronizationInfo& post_sync
+    const SRenderPassSynchronizationInfo& sync_info
 ) :
-    IRenderPass(mem_alloc, context, ERenderPassType::Culling, shader, pre_sync, post_sync),
+    IRenderPass(mem_alloc, context, ERenderPassType::Culling, shader, sync_info),
     _binding_group_layout(SGPUBindingGroupLayoutResource::Invalid()),
     _binding_groups(),
     _pipeline(SGPUPipelineResource::Invalid())

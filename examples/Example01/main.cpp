@@ -10,6 +10,7 @@
 #include "geometry_storage.hpp"
 #include "creator.hpp"
 #include "model.hpp"
+#include "render_pass_chain.hpp"
 #include "render_pass_culling.hpp"
 #include "render_pass_geometry.hpp"
 #include "world_object.hpp"
@@ -60,8 +61,8 @@ public:
             k_grid_size * k_grid_size * k_grid_size
         );
 
-        _context->GetSubsystem<XGraphics>()->GetCullingPass()->UpdateRenderGroups({ render_group1 });
-        _context->GetSubsystem<XGraphics>()->GetOpaqueRigidPass()->UpdateRenderGroups({ render_group1 });
+        _context->GetSubsystem<XGraphics>()->GetRenderPassChain()->GetCullingPass()->UpdateRenderGroups({ render_group1 });
+        _context->GetSubsystem<XGraphics>()->GetRenderPassChain()->GetOpaqueRigidPass()->UpdateRenderGroups({ render_group1 });
 
         for (s32 x = 0; x < k_grid_size; x++)
         {

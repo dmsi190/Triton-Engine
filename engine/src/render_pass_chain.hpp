@@ -2,30 +2,48 @@
 
 #pragma once
 
-#include <vector>
 #include "object.hpp"
+#include "math.hpp"
 
 namespace triton
 {
-	class IRenderPass;
+	class XRenderPassCulling;
+	class XRenderPassGeometry;
+	class XRenderTarget;
+	class XShader;
 
 	class XRenderPassChain : public iObject
 	{
 		TRITON_OBJECT(XRenderPassChain)
 
-		IRenderPass*				_culling_pass;
-		IRenderPass*				_opaque_rigid_pass;
+		XRenderPassCulling*			_culling_pass;
+		XShader*					_opaque_rigid_phong_shader;
+		XShader*					_opaque_rigid_pbr_shader;
+		XRenderPassGeometry*		_opaque_rigid_pass;
 
 	public:
 		XRenderPassChain(
 			const SMemAlloc& mem_alloc,
 			cContext* context,
-			IRenderPass* culling_pass,
-			IRenderPass* opaque_rigid_pass
-		) : iObject(mem_alloc, context),
-			_culling_pass(culling_pass),
-			_opaque_rigid_pass(opaque_rigid_pass) {}
+			XShader* culling_shader,
+			XRenderTarget* opaque_render_target,
+			const cVector4& opaque_render_target_clear_color,
+			XShader* opaque_rigid_phong_shader,
+			XShader* opaque_rigid_shader
+		);
 
-		~XRenderPassChain() override = default;
+		~XRenderPassChain() override;
+
+		void Execute();
+
+		inline XRenderPassCulling* GetCullingPass() const
+		{
+			return _culling_pass;
+		}
+
+		inline XRenderPassGeometry* GetOpaqueRigidPass() const
+		{
+			return _opaque_rigid_pass;
+		}
 	};
 }

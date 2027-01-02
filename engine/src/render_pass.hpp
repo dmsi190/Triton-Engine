@@ -49,10 +49,9 @@ namespace triton
     protected:
         ERenderPassType                     _type;
         XShader*                            _shader;
-        SRenderPassSynchronizationInfo      _pre_sync;
-        SRenderPassSynchronizationInfo      _post_sync;
+        SRenderPassSynchronizationInfo      _sync_info;
 
-        void Synchronize(const SRenderPassSynchronizationInfo& sync_info);
+        void Synchronize();
         
     public:
         explicit IRenderPass(
@@ -60,14 +59,12 @@ namespace triton
             cContext* context,
             ERenderPassType type,
             XShader* shader,
-            const SRenderPassSynchronizationInfo& pre_sync,
-            const SRenderPassSynchronizationInfo& post_sync
+            const SRenderPassSynchronizationInfo& sync_info
         ) :
             iObject(mem_alloc, context),
             _type(type),
             _shader(shader),
-            _pre_sync(pre_sync),
-            _post_sync(post_sync) {}
+            _sync_info(sync_info) {}
 
         ~IRenderPass() override = default;
 

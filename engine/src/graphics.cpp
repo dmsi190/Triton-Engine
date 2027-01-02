@@ -19,6 +19,7 @@
 #include "gpu_buffer.hpp"
 #include "render_pass_culling.hpp"
 #include "render_pass_geometry.hpp"
+#include "render_pass_chain.hpp"
 #include "input_backend.hpp"
 
 using namespace types;
@@ -274,7 +275,7 @@ void triton::XGraphics::CreateCamera()
     _camera = CCreator::Create<XCamera>(_context, 65.0f, 0.01f, 1000.0f);
 }
 
-void triton::XGraphics::CreateRenderPasses()
+void triton::XGraphics::CreateRenderPassChain()
 {
     /*cVector2 windowSize = _context->GetSubsystem<CEngine>()->GetApplication()->GetWindow()->GetSize();
     CFileSystem* fs = _context->GetSubsystem<CFileSystem>();
@@ -400,33 +401,14 @@ void triton::XGraphics::CreateRenderPasses()
         _compositeFinalShader
     );*/
 
-    {
-        _culling_pass = CCreator::Create<XRenderPassCulling>(
-            _context,
-            _culling_shader
-        );
-    }
-
-    {
-        SViewport viewport;
-        viewport.rect = cVector4(
-            0,
-            0,
-            _opaque_render_target->GetColorAttachmentSize(0).GetX(),
-            _opaque_render_target->GetColorAttachmentSize(0).GetY()
-        );
-
-        _opaque_rigid_pass = CCreator::Create<XRenderPassGeometry>(
-            _context,
-            _opaque_render_target,
-            True,
-            cVector4(0.45f, 0.45f, 0.45f, 1.0f),
-            1.0f,
-            _opaque_rigid_pbr_shader,
-            ERenderPrimitiveTopology::TriangleList,
-            viewport
-        );
-    }
+    _render_pass_chain = CCreator::Create<XRenderPassChain>(
+        _context,
+        _culling_shader,
+        _opaque_render_target,
+        cVector4(0.45f, 0.45f, 0.45f, 1.0f),
+        _opaque_rigid_phong_shader,
+        _opaque_rigid_pbr_shader
+    );
 }
 
 void triton::XGraphics::DestroyShaders()
@@ -450,22 +432,14 @@ void triton::XGraphics::DestroyCamera()
     CCreator::Destroy<XCamera>(_camera);
 }
 
-void triton::XGraphics::DestroyRenderPasses()
+void triton::XGraphics::DestroyRenderPassChain()
 {
-    CCreator::Destroy<XRenderPassGeometry>(_opaque_rigid_pass);
-
-    CCreator::Destroy<XRenderPassCulling>(_culling_pass);
+    CCreator::Destroy<XRenderPassChain>(_render_pass_chain);
 }
 
 void triton::XGraphics::ReleaseSwapchainResources()
 {
     CRenderCommandProxy::ReleaseSwapchainResources(True);
-}
-
-void triton::XGraphics::ExecuteBuiltinPasses()
-{
-    _culling_pass->Render();
-    _opaque_rigid_pass->Render();
 }
 
 triton::XGraphics::XGraphics(const SMemAlloc& mem_alloc, cContext* context) : XSubsystem(mem_alloc, context)
@@ -480,7 +454,7 @@ triton::XGraphics::XGraphics(const SMemAlloc& mem_alloc, cContext* context) : XS
 
     CreateCamera();
 
-    CreateRenderPasses();
+    CreateRenderPassChain();
 
     CRenderCommandProxy::FinalizeSwapchain(swapchain_present_texture, True);
 }
@@ -493,7 +467,7 @@ triton::XGraphics::~XGraphics()
 
     ReleaseSwapchainResources();
 
-    DestroyRenderPasses();
+    DestroyRenderPassChain();
 
     DestroyCamera();
 
@@ -523,12 +497,7 @@ void triton::XGraphics::FlushBuffers()
 
 void triton::XGraphics::ExecutePasses()
 {
-    // TODO: [Vulkan backend] This must be done using render command queue on main thread
-    // ||||||||||||||||||||||||||||||||||||||||||||||||||||||||||||||||||||||||||||||||||
-    // VVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVV
-    //BindBuffers();
-    ExecuteBuiltinPasses();
-    //UnbindBuffers();
+    _render_pass_chain->Execute();
 }
 
 // TODO: Implement new text drawing approach

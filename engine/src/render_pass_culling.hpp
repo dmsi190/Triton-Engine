@@ -28,8 +28,7 @@ namespace triton
             const SMemAlloc& mem_alloc,
             cContext* context,
             XShader* shader,
-            const SRenderPassSynchronizationInfo& pre_sync,
-            const SRenderPassSynchronizationInfo& post_sync
+            const SRenderPassSynchronizationInfo& sync_info
         );
 
         ~XRenderPassCulling() override;
