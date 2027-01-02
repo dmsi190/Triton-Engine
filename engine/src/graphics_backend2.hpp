@@ -20,6 +20,7 @@
 #include "gpu_pipeline_resource.hpp"
 #include "gpu_binding_group_resource.hpp"
 #include "gpu_binding_group_layout_resource.hpp"
+#include "gpu_swapchain_resource.hpp"
 #include "shader_stage_bit_enum.hpp"
 #include "shader_bytecode_files_struct.hpp"
 #include "render_native_command_enum.hpp"
@@ -57,7 +58,12 @@ namespace triton
 
 		virtual void Shutdown() = 0;
 
-		virtual void FinalizeSwapchain(const SGPUTextureResource& presentTexture) = 0;
+		virtual SGPUSwapchainResource CreateSwapchain(
+			const cVector2& size,
+			const SGPUTextureResource& present_texture
+		) = 0;
+
+		virtual void DestroySwapchain(SGPUSwapchainResource& swapchain) = 0;
 
 		virtual void ReleaseSwapchainResources() = 0;
 
@@ -165,8 +171,8 @@ namespace triton
 			const void* commandArgB
 		) = 0;
 
-		virtual void BeginFrame() = 0;
+		virtual void BeginFrame(const SGPUSwapchainResource& swapchain) = 0;
 
-		virtual void EndFrame() = 0;
+		virtual void EndFrame(const SGPUSwapchainResource& swapchain) = 0;
 	};
 }

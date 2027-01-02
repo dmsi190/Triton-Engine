@@ -118,14 +118,402 @@ void triton::BGraphicsBackend2Vulkan::Shutdown()
 	DestroyInstance();
 }
 
-void triton::BGraphicsBackend2Vulkan::FinalizeSwapchain(const SGPUTextureResource& presentTexture)
+VkSurfaceFormatKHR ChooseSwapchainSurfaceFormat(
+	const std::vector<VkSurfaceFormatKHR>& formats
+)
 {
+	for (const auto& availableFormat : formats)
+		if (availableFormat.format == VK_FORMAT_B8G8R8A8_SRGB &&
+			availableFormat.colorSpace == VK_COLOR_SPACE_SRGB_NONLINEAR_KHR)
+			return availableFormat;
+
+	return formats[0];
+}
+
+VkPresentModeKHR ChooseSwapchainPresentMode(
+	const std::vector<VkPresentModeKHR>& presentModes
+)
+{
+	for (const auto& availablePresentMode : presentModes)
+		if (availablePresentMode == VK_PRESENT_MODE_MAILBOX_KHR)
+			return availablePresentMode;
+
+	return VK_PRESENT_MODE_FIFO_KHR;
+}
+
+VkExtent2D ChooseSwapchainExtent(
+	VkSurfaceCapabilitiesKHR capabilities,
+	const triton::cVector2& size
+)
+{
+	if (capabilities.currentExtent.width != UINT32_MAX)
+	{
+		return capabilities.currentExtent;
+	}
+	else
+	{
+		VkExtent2D actualExtent = {
+			(uint32_t)size.GetX(),
+			(uint32_t)size.GetY(),
+		};
+
+		actualExtent.width = std::clamp(
+			actualExtent.width,
+			capabilities.minImageExtent.width,
+			capabilities.maxImageExtent.width
+		);
+		actualExtent.height = std::clamp(
+			actualExtent.height,
+			capabilities.minImageExtent.height,
+			capabilities.maxImageExtent.height
+		);
+
+		return actualExtent;
+	}
+}
+
+void InitializeSwapchain(
+	VkPhysicalDevice& physical_device,
+	VkDevice& logical_device,
+	VkSurfaceKHR& surface,
+	const triton::cVector2& swapchain_size,
+	triton::SGPUSwapchainResource& swapchain
+)
+{
+	using namespace triton;
+
+	swapchain.size = swapchain_size;
+
+	VkResult result;
+
+	VkSurfaceCapabilitiesKHR surface_capabilities = {};
+	result = vkGetPhysicalDeviceSurfaceCapabilitiesKHR(
+		physical_device,
+		surface,
+		&surface_capabilities
+	);
+
+	if (result != VK_SUCCESS)
+		Print("[Vulkan]: Error: failed to query surface capabilities");
+
+	std::vector<VkSurfaceFormatKHR> formats = {};
+
+	uint32_t format_count = 0;
+
+	result = vkGetPhysicalDeviceSurfaceFormatsKHR(
+		physical_device,
+		surface,
+		&format_count,
+		nullptr
+	);
+
+	if (result != VK_SUCCESS)
+		Print("[Vulkan]: Error: failed to query surface format count");
+
+	if (format_count != 0)
+	{
+		formats.resize(format_count);
+
+		result = vkGetPhysicalDeviceSurfaceFormatsKHR(
+			physical_device,
+			surface,
+			&format_count,
+			formats.data()
+		);
+
+		if (result != VK_SUCCESS)
+			Print("[Vulkan]: Error: failed to query surface formats");
+	}
+
+	std::vector<VkPresentModeKHR> present_modes = {};
+
+	uint32_t present_mode_count = 0;
+
+	result = vkGetPhysicalDeviceSurfacePresentModesKHR(
+		physical_device,
+		surface,
+		&present_mode_count,
+		nullptr
+	);
+
+	if (result != VK_SUCCESS)
+		Print("[Vulkan]: Error: failed to query surface present mode count");
+
+	if (present_mode_count != 0)
+	{
+		present_modes.resize(present_mode_count);
+
+		result = vkGetPhysicalDeviceSurfacePresentModesKHR(
+			physical_device,
+			surface,
+			&present_mode_count,
+			present_modes.data()
+		);
+
+		if (result != VK_SUCCESS)
+			Print("[Vulkan]: Error: failed to query surface present modes");
+	}
+
+	if (formats.empty() || present_modes.empty())
+		Print("[Vulkan]: Error: inadequate swapchain support");
+
+	const VkSurfaceFormatKHR swapchainSurfaceFormat = ChooseSwapchainSurfaceFormat(formats);
+
+	const VkPresentModeKHR swapchainPresentMode = ChooseSwapchainPresentMode(present_modes);
+
+	const VkExtent2D swapchainExtent = ChooseSwapchainExtent(surface_capabilities, swapchain.size);
+
+	uint32_t swapchain_image_count = 3;
+
+	if (surface_capabilities.maxImageCount > 0 &&
+		swapchain_image_count > surface_capabilities.maxImageCount)
+		swapchain_image_count = surface_capabilities.maxImageCount;
+
+	VkSwapchainCreateInfoKHR swapchainCreateInfo = {};
+	swapchainCreateInfo.sType = VK_STRUCTURE_TYPE_SWAPCHAIN_CREATE_INFO_KHR;
+	swapchainCreateInfo.surface = surface;
+	swapchainCreateInfo.minImageCount = swapchain_image_count;
+	swapchainCreateInfo.imageFormat = swapchainSurfaceFormat.format;
+	swapchainCreateInfo.imageColorSpace = swapchainSurfaceFormat.colorSpace;
+	swapchainCreateInfo.imageExtent = swapchainExtent;
+	swapchainCreateInfo.imageArrayLayers = 1;
+	swapchainCreateInfo.imageUsage = VK_IMAGE_USAGE_COLOR_ATTACHMENT_BIT;
+	swapchainCreateInfo.imageSharingMode = VK_SHARING_MODE_EXCLUSIVE;
+	swapchainCreateInfo.preTransform = surface_capabilities.currentTransform;
+	swapchainCreateInfo.compositeAlpha = VK_COMPOSITE_ALPHA_OPAQUE_BIT_KHR;
+	swapchainCreateInfo.presentMode = swapchainPresentMode;
+	swapchainCreateInfo.clipped = VK_TRUE;
+
+	VkSwapchainKHR native_swapchain;
+
+	result = vkCreateSwapchainKHR(
+		logical_device,
+		&swapchainCreateInfo,
+		nullptr,
+		&native_swapchain
+	);
+
+	if (result != VK_SUCCESS)
+		Print("[Vulkan]: Error: failed to create swapchain");
+
+	swapchain.instance = (qword)native_swapchain;
+}
+
+void ReleaseSwapchain(
+	VkDevice& device,
+	triton::SGPUSwapchainResource& swapchain
+)
+{
+	vkDestroySwapchainKHR(
+		device,
+		(VkSwapchainKHR)swapchain.instance,
+		nullptr
+	);
+}
+
+void CreateSwapchainRenderTargets(
+	VkDevice& device,
+	triton::SGPUSwapchainResource& swapchain
+)
+{
+	using namespace triton;
+
+	VkResult result;
+
+	uint32_t imageCount = 0;
+
+	result = vkGetSwapchainImagesKHR(
+		device,
+		(VkSwapchainKHR)swapchain.instance,
+		&imageCount,
+		nullptr
+	);
+
+	if (result != VK_SUCCESS)
+		Print("[Vulkan]: Error: failed to query swapchain image count");
+
+	std::vector<VkImage> images(imageCount);
+
+	result = vkGetSwapchainImagesKHR(
+		device,
+		(VkSwapchainKHR)swapchain.instance,
+		&imageCount,
+		images.data()
+	);
+
+	if (result != VK_SUCCESS)
+		Print("[Vulkan]: Error: failed to query swapchain images");
+
+	swapchain.render_targets.resize(images.size());
+
+	for (usize i = 0; i < swapchain.render_targets.size(); i++)
+	{
+		VkImageViewCreateInfo createInfo = {};
+		createInfo.sType = VK_STRUCTURE_TYPE_IMAGE_VIEW_CREATE_INFO;
+		createInfo.image = images[i];
+		createInfo.viewType = VK_IMAGE_VIEW_TYPE_2D;
+		createInfo.format = (VkFormat)swapchain.format;
+		createInfo.components.r = VK_COMPONENT_SWIZZLE_IDENTITY;
+		createInfo.components.g = VK_COMPONENT_SWIZZLE_IDENTITY;
+		createInfo.components.b = VK_COMPONENT_SWIZZLE_IDENTITY;
+		createInfo.components.a = VK_COMPONENT_SWIZZLE_IDENTITY;
+		createInfo.subresourceRange.aspectMask = VK_IMAGE_ASPECT_COLOR_BIT;
+		createInfo.subresourceRange.baseMipLevel = 0;
+		createInfo.subresourceRange.levelCount = 1;
+		createInfo.subresourceRange.baseArrayLayer = 0;
+		createInfo.subresourceRange.layerCount = 1;
+
+		VkImageView view;
+
+		result = vkCreateImageView(
+			device,
+			&createInfo,
+			nullptr,
+			&view
+		);
+
+		SGPUTextureResource colorAttachment = SGPUTextureResource(
+			(qword)images[i],
+			(qword)view,
+			0,
+			0,
+			ETextureFormat::BGRA8_SRGB,
+			(dword)ETextureUsageBit::ColorAttachment,
+			ETextureDimension::Texture2D,
+			cVector3(swapchain.size.GetX(), swapchain.size.GetY(), 0.0f),
+			0
+		);
+
+		const std::vector<SGPUTextureResource> colorAttachmentVec = { colorAttachment };
+
+		swapchain.render_targets[i] = SGPURenderTargetResource(
+			(cpuword)1,
+			0,
+			colorAttachmentVec,
+			SGPUTextureResource::Invalid()
+		);
+	}
+}
+
+void DestroySwapchainRenderTargets(
+	VkDevice& device,
+	triton::SGPUSwapchainResource& swapchain
+)
+{
+	for (auto& render_target : swapchain.render_targets)
+	{
+		vkDestroyImageView(
+			device,
+			(VkImageView)render_target.view,
+			nullptr
+		);
+
+		render_target.Invalidate();
+	}
+}
+
+void CreateSwapchainRenderPasses(
+	triton::BGraphicsBackend2Vulkan* gfx_backend,
+	triton::SGPUSwapchainResource& swapchain
+)
+{
+	using namespace triton;
+
+	swapchain.render_passes.reserve(swapchain.render_targets.size());
+
+	for (auto& renderTarget : swapchain.render_targets)
+		swapchain.render_passes.push_back(
+			gfx_backend->CreateRenderPass(
+				renderTarget,
+				True,
+				cVector4(1.0f),
+				1.0f
+			)
+		);
+}
+
+void DestroySwapchainRenderPasses(
+	triton::BGraphicsBackend2Vulkan* gfx_backend,
+	triton::SGPUSwapchainResource& swapchain
+)
+{
+	for (auto& renderPass : swapchain.render_passes)
+		gfx_backend->DestroyRenderPass(renderPass);
+}
+
+void CreateSwapchainShader(
+	triton::BGraphicsBackend2Vulkan* gfx_backend,
+	triton::SGPUSwapchainResource& swapchain
+)
+{
+	using namespace triton;
+
+	SShaderBytecodeFiles bytecodeFiles;
+	bytecodeFiles.vertexFilePath =
+		"C:/My/My_Projects_Programming/TritonEngine/runtime/data/shaders/builtin/passthrough_final.vert.spv";
+	bytecodeFiles.pixelFilePath =
+		"C:/My/My_Projects_Programming/TritonEngine/runtime/data/shaders/builtin/passthrough_final.frag.spv";
+
+	swapchain.shader = gfx_backend->CreateShader(
+		(dword)EShaderStageBit::Vertex | (dword)EShaderStageBit::Pixel,
+		bytecodeFiles
+	);
+}
+
+void DestroySwapchainShader(
+	triton::BGraphicsBackend2Vulkan* gfx_backend,
+	triton::SGPUSwapchainResource& swapchain
+)
+{
+	if (swapchain.shader.IsValid() == True)
+	{
+		gfx_backend->DestroyShader(swapchain.shader);
+
+		swapchain.shader.Invalidate();
+	}
+}
+
+void CreateSwapchainBindingGroupLayout(
+	triton::BGraphicsBackend2Vulkan* gfx_backend,
+	triton::SGPUSwapchainResource& swapchain
+)
+{
+	using namespace triton;
+
+	swapchain.binding_group_layout = gfx_backend->CreateBindingGroupLayout(
+		{
+			SRenderBindingGroupBinding(
+				0,
+				ERenderBindingGroupBindingType::TextureSampler,
+				EShaderStageBit::Pixel,
+				nullptr
+			)
+		}
+	);
+}
+
+void DestroySwapchainBindingGroupLayout(
+	triton::BGraphicsBackend2Vulkan* gfx_backend,
+	triton::SGPUSwapchainResource& swapchain
+)
+{
+	gfx_backend->DestroyBindingGroupLayout(swapchain.binding_group_layout);
+}
+
+void CreateSwapchainBindingGroupsAndPipelines(
+	triton::BGraphicsBackend2Vulkan* gfx_backend,
+	const triton::SGPUTextureResource& present_texture,
+	triton::SGPUSwapchainResource& swapchain
+)
+{
+	using namespace triton;
+
 	SViewport viewport;
 	viewport.rect = cVector4(
 		0,
 		0,
-		_swapchainRenderTargets[0].color_attachments[0].size.GetX(),
-		_swapchainRenderTargets[0].color_attachments[0].size.GetY()
+		swapchain.render_targets[0].color_attachments[0].size.GetX(),
+		swapchain.render_targets[0].color_attachments[0].size.GetY()
 	);
 
 	const std::vector<SRenderBindingGroupBinding> texturesToBind = {
@@ -133,45 +521,240 @@ void triton::BGraphicsBackend2Vulkan::FinalizeSwapchain(const SGPUTextureResourc
 			0,
 			ERenderBindingGroupBindingType::TextureSampler,
 			EShaderStageBit::Pixel,
-			(SGPUResource*)&presentTexture
+			(SGPUResource*)&present_texture
 		)
 	};
 
-	for (usize i = 0; i < _swapchainRenderPasses.size(); i++)
+	for (usize i = 0; i < swapchain.render_passes.size(); i++)
 	{
-		_swapchainBindingGroups.push_back(
-			CreateBindingGroup(
+		swapchain.binding_groups.push_back(
+			gfx_backend->CreateBindingGroup(
 				0,
-				_swapchainBindingGroupLayout,
+				swapchain.binding_group_layout,
 				{},
 				texturesToBind
 			)
 		);
 
-		_swapchainPipelines.push_back(
-			CreatePipeline(
-				_swapchainShader,
-				{ _swapchainBindingGroupLayout },
+		swapchain.pipelines.push_back(
+			gfx_backend->CreatePipeline(
+				swapchain.shader,
+				{ swapchain.binding_group_layout },
 				False,
 				viewport,
-				_swapchainRenderTargets[i],
-				_swapchainRenderPasses[i],
+				swapchain.render_targets[i],
+				swapchain.render_passes[i],
 				ERenderPrimitiveTopology::TriangleStrip,
 				EVertexBufferFormat::Unknown
 			)
 		);
 	}
 
-	_swapchainPresentTexture = presentTexture;
+	swapchain.present_texture = present_texture;
 }
 
-void triton::BGraphicsBackend2Vulkan::ReleaseSwapchainResources()
+void DestroySwapchainBindingGroupsAndPipelines(
+	triton::BGraphicsBackend2Vulkan* gfx_backend,
+	triton::SGPUSwapchainResource& swapchain
+)
 {
-	for (auto& pipeline : _swapchainPipelines)
-		DestroyPipeline(pipeline);
+	for (auto& pipeline : swapchain.pipelines)
+		gfx_backend->DestroyPipeline(pipeline);
 
-	for (auto& bindingGroup : _swapchainBindingGroups)
-		DestroyBindingGroup(bindingGroup);
+	for (auto& bindingGroup : swapchain.binding_groups)
+		gfx_backend->DestroyBindingGroup(bindingGroup);
+}
+
+void CreateSwapchainSemaphoresAndFences(
+	VkDevice& device,
+	usize frames_in_flight,
+	triton::SGPUSwapchainResource& swapchain
+)
+{
+	using namespace triton;
+
+	VkResult result;
+
+	VkSemaphoreCreateInfo semaphoreCreateInfo = {};
+	semaphoreCreateInfo.sType = VK_STRUCTURE_TYPE_SEMAPHORE_CREATE_INFO;
+
+	swapchain.image_available_semaphores.resize(frames_in_flight);
+
+	for (usize i = 0; i < frames_in_flight; i++)
+	{
+		VkSemaphore semaphore;
+
+		result = vkCreateSemaphore(
+			device,
+			&semaphoreCreateInfo,
+			nullptr,
+			&semaphore
+		);
+
+		swapchain.image_available_semaphores[i] = (qword)semaphore;
+
+		if (result != VK_SUCCESS)
+			Print("[Vulkan]: Error: failed to create swapchain semaphore");
+	}
+
+	const usize render_finished_semaphore_count = swapchain.render_targets.size();
+
+	swapchain.render_finished_semaphores.resize(render_finished_semaphore_count);
+
+	for (usize i = 0; i < render_finished_semaphore_count; i++)
+	{
+		VkSemaphore semaphore;
+
+		result = vkCreateSemaphore(
+			device,
+			&semaphoreCreateInfo,
+			nullptr,
+			&semaphore
+		);
+
+		swapchain.render_finished_semaphores[i] = (qword)semaphore;
+
+		if (result != VK_SUCCESS)
+			Print("[Vulkan]: Error: failed to create swapchain semaphore");
+	}
+
+	VkFenceCreateInfo fenceCreateInfo = {};
+	fenceCreateInfo.sType = VK_STRUCTURE_TYPE_FENCE_CREATE_INFO;
+	fenceCreateInfo.flags = VK_FENCE_CREATE_SIGNALED_BIT;
+
+	swapchain.fences.resize(frames_in_flight);
+
+	for (usize i = 0; i < frames_in_flight; i++)
+	{
+		VkFence fence;
+
+		result = vkCreateFence(
+			device,
+			&fenceCreateInfo,
+			nullptr,
+			&fence
+		);
+
+		swapchain.fences[i] = (qword)fence;
+
+		if (result != VK_SUCCESS)
+			Print("[Vulkan]: Error: failed to create swapchain fence");
+	}
+}
+
+void DestroySwapchainSemaphoresAndFences(
+	VkDevice& device,
+	triton::SGPUSwapchainResource& swapchain
+)
+{
+	for (auto& fence : swapchain.fences)
+		vkDestroyFence(
+			device,
+			(VkFence)fence,
+			nullptr
+		);
+
+	for (auto& semaphore : swapchain.render_finished_semaphores)
+		vkDestroySemaphore(
+			device,
+			(VkSemaphore)semaphore,
+			nullptr
+		);
+
+	for (auto& semaphore : swapchain.image_available_semaphores)
+		vkDestroySemaphore(
+			device,
+			(VkSemaphore)semaphore,
+			nullptr
+		);
+}
+
+triton::SGPUSwapchainResource triton::BGraphicsBackend2Vulkan::CreateSwapchain(
+	const cVector2& size,
+	const SGPUTextureResource& present_texture
+)
+{
+	SGPUSwapchainResource swapchain = SGPUSwapchainResource::Invalid();
+
+	InitializeSwapchain(
+		_physicalDevice.device,
+		_logicalDevice.device,
+		_surface.surface,
+		size,
+		swapchain
+	);
+
+	CreateSwapchainRenderTargets(
+		_logicalDevice.device,
+		swapchain
+	);
+
+	CreateSwapchainRenderPasses(
+		this,
+		swapchain
+	);
+
+	CreateSwapchainShader(
+		this,
+		swapchain
+	);
+
+	CreateSwapchainBindingGroupLayout(
+		this,
+		swapchain
+	);
+
+	CreateSwapchainBindingGroupsAndPipelines(
+		this,
+		present_texture,
+		swapchain
+	);
+
+	CreateSwapchainSemaphoresAndFences(
+		_logicalDevice.device,
+		_framesInFlight,
+		swapchain
+	);
+
+	return swapchain;
+}
+
+void triton::BGraphicsBackend2Vulkan::DestroySwapchain(SGPUSwapchainResource& swapchain)
+{
+	DestroySwapchainSemaphoresAndFences(
+		_logicalDevice.device,
+		swapchain
+	);
+
+	DestroySwapchainBindingGroupsAndPipelines(
+		this,
+		swapchain
+	);
+
+	DestroySwapchainBindingGroupLayout(
+		this,
+		swapchain
+	);
+
+	DestroySwapchainShader(
+		this,
+		swapchain
+	);
+
+	DestroySwapchainRenderPasses(
+		this,
+		swapchain
+	);
+
+	DestroySwapchainRenderTargets(
+		_logicalDevice.device,
+		swapchain
+	);
+
+	ReleaseSwapchain(
+		_logicalDevice.device,
+		swapchain
+	);
 }
 
 triton::SGPUTextureResource triton::BGraphicsBackend2Vulkan::CreateTexture(
@@ -343,9 +926,9 @@ void triton::BGraphicsBackend2Vulkan::WriteTexture(
 		);
 
 		ResetCommandBuffer(ERenderCommandBufferType::Secondary, ERenderCommandBufferResetOption::End);
-		ResetFence(ERenderCommandBufferType::Secondary);
-		SubmitCommands(ERenderCommandBufferType::Secondary);
-		WaitForFence(ERenderCommandBufferType::Secondary);
+		ResetSecondaryFence();
+		SubmitSecondaryCommands();
+		WaitForSecondaryFence();
 	}
 
 	{
@@ -425,9 +1008,9 @@ void triton::BGraphicsBackend2Vulkan::WriteTexture(
 			);
 
 			ResetCommandBuffer(ERenderCommandBufferType::Secondary, ERenderCommandBufferResetOption::End);
-			ResetFence(ERenderCommandBufferType::Secondary);
-			SubmitCommands(ERenderCommandBufferType::Secondary);
-			WaitForFence(ERenderCommandBufferType::Secondary);
+			ResetSecondaryFence();
+			SubmitSecondaryCommands();
+			WaitForSecondaryFence();
 			
 			cur_row += rows_to_write;
 		}
@@ -450,9 +1033,9 @@ void triton::BGraphicsBackend2Vulkan::WriteTexture(
 		);
 
 		ResetCommandBuffer(ERenderCommandBufferType::Secondary, ERenderCommandBufferResetOption::End);
-		ResetFence(ERenderCommandBufferType::Secondary);
-		SubmitCommands(ERenderCommandBufferType::Secondary);
-		WaitForFence(ERenderCommandBufferType::Secondary);
+		ResetSecondaryFence();
+		SubmitSecondaryCommands();
+		WaitForSecondaryFence();
 	}
 }
 
@@ -607,9 +1190,9 @@ void triton::BGraphicsBackend2Vulkan::WriteBufferImmediate(
 		);
 
 		ResetCommandBuffer(ERenderCommandBufferType::Secondary, ERenderCommandBufferResetOption::End);
-		ResetFence(ERenderCommandBufferType::Secondary);
-		SubmitCommands(ERenderCommandBufferType::Secondary);
-		WaitForFence(ERenderCommandBufferType::Secondary);
+		ResetSecondaryFence();
+		SubmitSecondaryCommands();
+		WaitForSecondaryFence();
 	}
 
 	{
@@ -656,9 +1239,9 @@ void triton::BGraphicsBackend2Vulkan::WriteBufferImmediate(
 			);
 
 			ResetCommandBuffer(ERenderCommandBufferType::Secondary, ERenderCommandBufferResetOption::End);
-			ResetFence(ERenderCommandBufferType::Secondary);
-			SubmitCommands(ERenderCommandBufferType::Secondary);
-			WaitForFence(ERenderCommandBufferType::Secondary);
+			ResetSecondaryFence();
+			SubmitSecondaryCommands();
+			WaitForSecondaryFence();
 
 			cur_pos += bytes_to_write;
 		}
@@ -687,9 +1270,9 @@ void triton::BGraphicsBackend2Vulkan::WriteBufferImmediate(
 		);
 
 		ResetCommandBuffer(ERenderCommandBufferType::Secondary, ERenderCommandBufferResetOption::End);
-		ResetFence(ERenderCommandBufferType::Secondary);
-		SubmitCommands(ERenderCommandBufferType::Secondary);
-		WaitForFence(ERenderCommandBufferType::Secondary);
+		ResetSecondaryFence();
+		SubmitSecondaryCommands();
+		WaitForSecondaryFence();
 	}
 }
 
@@ -1786,12 +2369,14 @@ void triton::BGraphicsBackend2Vulkan::AddCommandToBuffer(
 	}
 }
 
-void triton::BGraphicsBackend2Vulkan::BeginFrame()
+void triton::BGraphicsBackend2Vulkan::BeginFrame(const SGPUSwapchainResource& swapchain)
 {
+	VkFence fence = (VkFence)swapchain.fences[_currentFrame];
+
 	vkWaitForFences(
 		_logicalDevice.device,
 		1,
-		&_swapchainFences[_currentFrame].fence,
+		&fence,
 		VK_TRUE,
 		UINT64_MAX
 	);
@@ -1800,7 +2385,7 @@ void triton::BGraphicsBackend2Vulkan::BeginFrame()
 	ResetCommandBuffer(ERenderCommandBufferType::Main, ERenderCommandBufferResetOption::Begin);
 }
 
-void triton::BGraphicsBackend2Vulkan::EndFrame()
+void triton::BGraphicsBackend2Vulkan::EndFrame(const SGPUSwapchainResource& swapchain)
 {
 	VkResult result;
 
@@ -1808,9 +2393,9 @@ void triton::BGraphicsBackend2Vulkan::EndFrame()
 
 	result = vkAcquireNextImageKHR(
 		_logicalDevice.device,
-		_swapchain.swapchain,
+		(VkSwapchainKHR)swapchain.instance,
 		UINT64_MAX,
-		_swapchainImageAvailableSemaphores[_currentFrame].semaphore,
+		(VkSemaphore)swapchain.image_available_semaphores[_currentFrame],
 		VK_NULL_HANDLE,
 		&imageIndex
 	);
@@ -1818,27 +2403,29 @@ void triton::BGraphicsBackend2Vulkan::EndFrame()
 	if (result != VK_SUCCESS)
 		Print("[Vulkan]: Error: failed to acquire swapchain image");
 
+	VkFence fence = (VkFence)swapchain.fences[_currentFrame];
+
 	vkResetFences(
 		_logicalDevice.device,
 		1,
-		&_swapchainFences[_currentFrame].fence
+		&fence
 	);
 
 	VkClearValue clearValue = {};
 	clearValue.color = {
-		_swapchainRenderPasses[imageIndex].clear_color.GetX(),
-		_swapchainRenderPasses[imageIndex].clear_color.GetY(),
-		_swapchainRenderPasses[imageIndex].clear_color.GetZ(),
-		_swapchainRenderPasses[imageIndex].clear_color.GetW()
+		swapchain.render_passes[imageIndex].clear_color.GetX(),
+		swapchain.render_passes[imageIndex].clear_color.GetY(),
+		swapchain.render_passes[imageIndex].clear_color.GetZ(),
+		swapchain.render_passes[imageIndex].clear_color.GetW()
 	};
 
 	VkRenderPassBeginInfo renderPassBeginInfo = {};
 	renderPassBeginInfo.sType = VK_STRUCTURE_TYPE_RENDER_PASS_BEGIN_INFO;
-	renderPassBeginInfo.renderPass = (VkRenderPass)_swapchainRenderPasses[imageIndex].instance;
-	renderPassBeginInfo.framebuffer = (VkFramebuffer)_swapchainRenderPasses[imageIndex].framebuffer;
+	renderPassBeginInfo.renderPass = (VkRenderPass)swapchain.render_passes[imageIndex].instance;
+	renderPassBeginInfo.framebuffer = (VkFramebuffer)swapchain.render_passes[imageIndex].framebuffer;
 	renderPassBeginInfo.renderArea.offset = { 0, 0 };
-	renderPassBeginInfo.renderArea.extent.width = (uint32_t)_swapchain.size.GetX();
-	renderPassBeginInfo.renderArea.extent.height = (uint32_t)_swapchain.size.GetY();
+	renderPassBeginInfo.renderArea.extent.width = (uint32_t)swapchain.size.GetX();
+	renderPassBeginInfo.renderArea.extent.height = (uint32_t)swapchain.size.GetY();
 	renderPassBeginInfo.clearValueCount = 1;
 	renderPassBeginInfo.pClearValues = &clearValue;
 
@@ -1851,16 +2438,16 @@ void triton::BGraphicsBackend2Vulkan::EndFrame()
 	vkCmdBindPipeline(
 		_frameCommandBuffers[_currentFrame],
 		VK_PIPELINE_BIND_POINT_GRAPHICS,
-		(VkPipeline)_swapchainPipelines[imageIndex].instance
+		(VkPipeline)swapchain.pipelines[imageIndex].instance
 	);
 
 	VkDescriptorSet nativeDescriptorSet =
-		(VkDescriptorSet)_swapchainBindingGroups[imageIndex].instance;
+		(VkDescriptorSet)swapchain.binding_groups[imageIndex].instance;
 
 	vkCmdBindDescriptorSets(
 		_frameCommandBuffers[_currentFrame],
 		VK_PIPELINE_BIND_POINT_GRAPHICS,
-		(VkPipelineLayout)_swapchainPipelines[imageIndex].layout,
+		(VkPipelineLayout)swapchain.pipelines[imageIndex].layout,
 		0,
 		1,
 		&nativeDescriptorSet,
@@ -1884,32 +2471,37 @@ void triton::BGraphicsBackend2Vulkan::EndFrame()
 
 	VkPipelineStageFlags waitStage = VK_PIPELINE_STAGE_COLOR_ATTACHMENT_OUTPUT_BIT;
 
+	VkSemaphore image_available_semaphore = (VkSemaphore)swapchain.image_available_semaphores[_currentFrame];
+	VkSemaphore render_finished_semaphore = (VkSemaphore)swapchain.render_finished_semaphores[_currentFrame];
+
 	VkSubmitInfo submitInfo = {};
 	submitInfo.sType = VK_STRUCTURE_TYPE_SUBMIT_INFO;
 	submitInfo.waitSemaphoreCount = 1;
-	submitInfo.pWaitSemaphores = &_swapchainImageAvailableSemaphores[_currentFrame].semaphore;
+	submitInfo.pWaitSemaphores = &image_available_semaphore;
 	submitInfo.pWaitDstStageMask = &waitStage;
 	submitInfo.commandBufferCount = 1;
 	submitInfo.pCommandBuffers = &_frameCommandBuffers[_currentFrame];
 	submitInfo.signalSemaphoreCount = 1;
-	submitInfo.pSignalSemaphores = &_swapchainRenderFinishedSemaphores[imageIndex].semaphore;
+	submitInfo.pSignalSemaphores = &render_finished_semaphore;
 
 	result = vkQueueSubmit(
 		_graphicsTransferPresentQueue.queue,
 		1,
 		&submitInfo,
-		_swapchainFences[_currentFrame].fence
+		(VkFence)swapchain.fences[_currentFrame]
 	);
 
 	if (result != VK_SUCCESS)
 		Print("[Vulkan]: Error: failed to submit commands to the graphics queue");
 
+	VkSwapchainKHR native_swapchain = (VkSwapchainKHR)swapchain.instance;
+
 	VkPresentInfoKHR presentInfo = {};
 	presentInfo.sType = VK_STRUCTURE_TYPE_PRESENT_INFO_KHR;
 	presentInfo.waitSemaphoreCount = 1;
-	presentInfo.pWaitSemaphores = &_swapchainRenderFinishedSemaphores[imageIndex].semaphore;
+	presentInfo.pWaitSemaphores = &render_finished_semaphore;
 	presentInfo.swapchainCount = 1;
-	presentInfo.pSwapchains = &_swapchain.swapchain;
+	presentInfo.pSwapchains = &native_swapchain;
 	presentInfo.pImageIndices = &imageIndex;
 
 	result = vkQueuePresentKHR(
@@ -2147,21 +2739,10 @@ void triton::BGraphicsBackend2Vulkan::CopyBufferToBuffer(
 	);
 }
 
-void triton::BGraphicsBackend2Vulkan::SubmitCommands(ERenderCommandBufferType command_buffer)
+void triton::BGraphicsBackend2Vulkan::SubmitSecondaryCommands()
 {
-	VkCommandBuffer cmd_buff = VK_NULL_HANDLE;
-	VkFence fence = VK_NULL_HANDLE;
-
-	if (command_buffer == ERenderCommandBufferType::Main)
-	{
-		cmd_buff = _frameCommandBuffers[_currentFrame];
-		fence = _swapchainFences[_currentFrame].fence;
-	}
-	else if (command_buffer == ERenderCommandBufferType::Secondary)
-	{
-		cmd_buff = _stagingCommandBuffers[_currentFrame];
-		fence = _stagingFences[_currentFrame].fence;
-	}
+	VkCommandBuffer cmd_buff = _stagingCommandBuffers[_currentFrame];
+	VkFence fence = _stagingFences[_currentFrame].fence;
 
 	VkSubmitInfo submitInfo = {};
 	submitInfo.sType = VK_STRUCTURE_TYPE_SUBMIT_INFO;
@@ -2184,14 +2765,9 @@ void triton::BGraphicsBackend2Vulkan::SubmitCommands(ERenderCommandBufferType co
 		Print("[Vulkan]: Error: failed to submit commands to the queue");
 }
 
-void triton::BGraphicsBackend2Vulkan::WaitForFence(ERenderCommandBufferType command_buffer)
+void triton::BGraphicsBackend2Vulkan::WaitForSecondaryFence()
 {
-	VkFence fence = VK_NULL_HANDLE;
-
-	if (command_buffer == ERenderCommandBufferType::Main)
-		fence = _swapchainFences[_currentFrame].fence;
-	else if (command_buffer == ERenderCommandBufferType::Secondary)
-		fence = _stagingFences[_currentFrame].fence;
+	VkFence fence = _stagingFences[_currentFrame].fence;
 
 	vkWaitForFences(
 		_logicalDevice.device,
@@ -2202,14 +2778,9 @@ void triton::BGraphicsBackend2Vulkan::WaitForFence(ERenderCommandBufferType comm
 	);
 }
 
-void triton::BGraphicsBackend2Vulkan::ResetFence(ERenderCommandBufferType command_buffer)
+void triton::BGraphicsBackend2Vulkan::ResetSecondaryFence()
 {
-	VkFence fence = VK_NULL_HANDLE;
-
-	if (command_buffer == ERenderCommandBufferType::Main)
-		fence = _swapchainFences[_currentFrame].fence;
-	else if (command_buffer == ERenderCommandBufferType::Secondary)
-		fence = _stagingFences[_currentFrame].fence;
+	VkFence fence = _stagingFences[_currentFrame].fence;
 
 	vkResetFences(
 		_logicalDevice.device,
@@ -2958,191 +3529,6 @@ void triton::BGraphicsBackend2Vulkan::DestroyCommandPoolsAndCommandBuffers()
 	);
 }
 
-void triton::BGraphicsBackend2Vulkan::CreateSwapchain(const cVector2& size)
-{
-	VkResult result;
-
-	VkSurfaceCapabilitiesKHR surfaceCapabilities = {};
-	result = vkGetPhysicalDeviceSurfaceCapabilitiesKHR(
-		_physicalDevice.device,
-		_surface.surface,
-		&surfaceCapabilities
-	);
-
-	if (result != VK_SUCCESS)
-		Print("[Vulkan]: Error: failed to query surface capabilities");
-
-	uint32_t formatCount = 0;
-	std::vector<VkSurfaceFormatKHR> formats = {};
-
-	result = vkGetPhysicalDeviceSurfaceFormatsKHR(
-		_physicalDevice.device,
-		_surface.surface,
-		&formatCount,
-		nullptr
-	);
-
-	if (result != VK_SUCCESS)
-		Print("[Vulkan]: Error: failed to query surface format count");
-
-	if (formatCount != 0)
-	{
-		formats.resize(formatCount);
-
-		result = vkGetPhysicalDeviceSurfaceFormatsKHR(
-			_physicalDevice.device,
-			_surface.surface,
-			&formatCount,
-			formats.data()
-		);
-
-		if (result != VK_SUCCESS)
-			Print("[Vulkan]: Error: failed to query surface formats");
-	}
-
-	uint32_t presentModeCount = 0;
-	std::vector<VkPresentModeKHR> presentModes = {};
-
-	result = vkGetPhysicalDeviceSurfacePresentModesKHR(
-		_physicalDevice.device,
-		_surface.surface,
-		&presentModeCount,
-		nullptr
-	);
-
-	if (result != VK_SUCCESS)
-		Print("[Vulkan]: Error: failed to query surface present mode count");
-
-	if (presentModeCount != 0)
-	{
-		presentModes.resize(presentModeCount);
-
-		result = vkGetPhysicalDeviceSurfacePresentModesKHR(
-			_physicalDevice.device,
-			_surface.surface,
-			&presentModeCount,
-			presentModes.data()
-		);
-
-		if (result != VK_SUCCESS)
-			Print("[Vulkan]: Error: failed to query surface present modes");
-	}
-
-	if (formats.empty() || presentModes.empty())
-		Print("[Vulkan]: Error: inadequate swapchain support");
-
-	VkSurfaceFormatKHR swapchainSurfaceFormat = ChooseSwapchainSurfaceFormat(formats);
-
-	VkPresentModeKHR swapchainPresentMode = ChooseSwapchainPresentMode(presentModes);
-
-	VkExtent2D swapchainExtent = ChooseSwapchainExtent(surfaceCapabilities, size);
-
-	uint32_t swapchainImageCount = 3;
-
-	if (surfaceCapabilities.maxImageCount > 0 &&
-		swapchainImageCount > surfaceCapabilities.maxImageCount)
-		swapchainImageCount = surfaceCapabilities.maxImageCount;
-
-	VkSwapchainCreateInfoKHR swapchainCreateInfo = {};
-	swapchainCreateInfo.sType = VK_STRUCTURE_TYPE_SWAPCHAIN_CREATE_INFO_KHR;
-	swapchainCreateInfo.surface = _surface.surface;
-	swapchainCreateInfo.minImageCount = swapchainImageCount;
-	swapchainCreateInfo.imageFormat = swapchainSurfaceFormat.format;
-	swapchainCreateInfo.imageColorSpace = swapchainSurfaceFormat.colorSpace;
-	swapchainCreateInfo.imageExtent = swapchainExtent;
-	swapchainCreateInfo.imageArrayLayers = 1;
-	swapchainCreateInfo.imageUsage = VK_IMAGE_USAGE_COLOR_ATTACHMENT_BIT;
-
-	/*const uint32_t queueFamilyIndices[] = {
-		_graphicsQueue.familyIndex,
-		_presentQueue.familyIndex
-	};
-
-	if (_graphicsQueue.familyIndex != _presentQueue.familyIndex)
-	{
-		swapchainCreateInfo.imageSharingMode = VK_SHARING_MODE_CONCURRENT;
-		swapchainCreateInfo.queueFamilyIndexCount = 2;
-		swapchainCreateInfo.pQueueFamilyIndices = queueFamilyIndices;
-	}
-	else
-	{
-		swapchainCreateInfo.imageSharingMode = VK_SHARING_MODE_EXCLUSIVE;
-		swapchainCreateInfo.queueFamilyIndexCount = 0;
-		swapchainCreateInfo.pQueueFamilyIndices = nullptr;
-	}*/
-
-	swapchainCreateInfo.imageSharingMode = VK_SHARING_MODE_EXCLUSIVE;
-	swapchainCreateInfo.queueFamilyIndexCount = 0;
-	swapchainCreateInfo.pQueueFamilyIndices = nullptr;
-
-	swapchainCreateInfo.preTransform = surfaceCapabilities.currentTransform;
-	swapchainCreateInfo.compositeAlpha = VK_COMPOSITE_ALPHA_OPAQUE_BIT_KHR;
-	swapchainCreateInfo.presentMode = swapchainPresentMode;
-	swapchainCreateInfo.clipped = VK_TRUE;
-	swapchainCreateInfo.oldSwapchain = VK_NULL_HANDLE;
-
-	result = vkCreateSwapchainKHR(
-		_logicalDevice.device,
-		&swapchainCreateInfo,
-		nullptr,
-		&_swapchain.swapchain
-	);
-
-	if (result != VK_SUCCESS)
-		Print("[Vulkan]: Error: failed to create swapchain");
-
-	_swapchain.size = size;
-	_swapchain.format = swapchainSurfaceFormat.format;
-
-	_swapchainBindingGroupLayout = CreateBindingGroupLayout(
-		{
-			SRenderBindingGroupBinding(
-				0,
-				ERenderBindingGroupBindingType::TextureSampler,
-				EShaderStageBit::Pixel,
-				nullptr
-			)
-		}
-	);
-
-	GetSwapchainImages();
-
-	CreateSwapchainRenderTargets();
-
-	CreateSwapchainRenderPasses();
-
-	CreateSwapchainShader();
-
-	CreateSwapchainSemaphoresAndFences();
-}
-
-void triton::BGraphicsBackend2Vulkan::DestroySwapchain()
-{
-	DestroySwapchainSemaphoresAndFences();
-
-	DestroySwapchainShader();
-
-	DestroySwapchainRenderTargets();
-
-	DestroySwapchainRenderPasses();
-
-	for (auto& image : _swapchain.images)
-		if (image.view != VK_NULL_HANDLE)
-			vkDestroyImageView(
-				_logicalDevice.device,
-				image.view,
-				nullptr
-			);
-
-	vkDestroySwapchainKHR(
-		_logicalDevice.device,
-		_swapchain.swapchain,
-		nullptr
-	);
-
-	DestroyBindingGroupLayout(_swapchainBindingGroupLayout);
-}
-
 void triton::BGraphicsBackend2Vulkan::CreateStagingBuffer(usize byte_size)
 {
 	_staging_buffer = CreateBuffer(EGPUBufferType::Staging, byte_size);
@@ -3187,295 +3573,6 @@ void triton::BGraphicsBackend2Vulkan::DestroyDescriptorPool()
 		vkDestroyDescriptorPool(
 			_logicalDevice.device,
 			_descriptorPool,
-			nullptr
-		);
-}
-
-VkSurfaceFormatKHR triton::BGraphicsBackend2Vulkan::ChooseSwapchainSurfaceFormat(
-	const std::vector<VkSurfaceFormatKHR>& formats
-)
-{
-	for (const auto& availableFormat : formats)
-		if (availableFormat.format == VK_FORMAT_B8G8R8A8_SRGB &&
-			availableFormat.colorSpace == VK_COLOR_SPACE_SRGB_NONLINEAR_KHR)
-			return availableFormat;
-
-	return formats[0];
-}
-
-VkPresentModeKHR triton::BGraphicsBackend2Vulkan::ChooseSwapchainPresentMode(
-	const std::vector<VkPresentModeKHR>& presentModes
-)
-{
-	for (const auto& availablePresentMode : presentModes)
-		if (availablePresentMode == VK_PRESENT_MODE_MAILBOX_KHR)
-			return availablePresentMode;
-
-	return VK_PRESENT_MODE_FIFO_KHR;
-}
-
-VkExtent2D triton::BGraphicsBackend2Vulkan::ChooseSwapchainExtent(
-	VkSurfaceCapabilitiesKHR capabilities,
-	const cVector2& size
-)
-{
-	if (capabilities.currentExtent.width != UINT32_MAX)
-	{
-		return capabilities.currentExtent;
-	}
-	else
-	{
-		VkExtent2D actualExtent = {
-			(uint32_t)size.GetX(),
-			(uint32_t)size.GetY(),
-		};
-
-		actualExtent.width = std::clamp(
-			actualExtent.width,
-			capabilities.minImageExtent.width,
-			capabilities.maxImageExtent.width
-		);
-		actualExtent.height = std::clamp(
-			actualExtent.height,
-			capabilities.minImageExtent.height,
-			capabilities.maxImageExtent.height
-		);
-
-		return actualExtent;
-	}
-}
-
-void triton::BGraphicsBackend2Vulkan::GetSwapchainImages()
-{
-	VkResult result;
-
-	uint32_t imageCount = 0;
-
-	result = vkGetSwapchainImagesKHR(
-		_logicalDevice.device,
-		_swapchain.swapchain,
-		&imageCount,
-		nullptr
-	);
-
-	if (result != VK_SUCCESS)
-		Print("[Vulkan]: Error: failed to query swapchain image count");
-
-	_swapchain.images.reserve(imageCount);
-
-	std::vector<VkImage> images(imageCount);
-
-	result = vkGetSwapchainImagesKHR(
-		_logicalDevice.device,
-		_swapchain.swapchain,
-		&imageCount,
-		images.data()
-	);
-
-	for (usize i = 0; i < imageCount; i++)
-		_swapchain.images.push_back(
-			SImageWithView(
-				_swapchain.format,
-				images[i],
-				VK_NULL_HANDLE
-			)
-		);
-
-	if (result != VK_SUCCESS)
-		Print("[Vulkan]: Error: failed to query swapchain images");
-
-	for (auto& image : _swapchain.images)
-	{
-		VkImageViewCreateInfo createInfo = {};
-		createInfo.sType = VK_STRUCTURE_TYPE_IMAGE_VIEW_CREATE_INFO;
-
-		createInfo.image = image.image;
-		createInfo.viewType = VK_IMAGE_VIEW_TYPE_2D;
-		createInfo.format = _swapchain.format;
-
-		createInfo.components.r = VK_COMPONENT_SWIZZLE_IDENTITY;
-		createInfo.components.g = VK_COMPONENT_SWIZZLE_IDENTITY;
-		createInfo.components.b = VK_COMPONENT_SWIZZLE_IDENTITY;
-		createInfo.components.a = VK_COMPONENT_SWIZZLE_IDENTITY;
-
-		createInfo.subresourceRange.aspectMask = VK_IMAGE_ASPECT_COLOR_BIT;
-
-		createInfo.subresourceRange.baseMipLevel = 0;
-		createInfo.subresourceRange.levelCount = 1;
-		createInfo.subresourceRange.baseArrayLayer = 0;
-		createInfo.subresourceRange.layerCount = 1;
-
-		result = vkCreateImageView(
-			_logicalDevice.device,
-			&createInfo,
-			nullptr,
-			&image.view
-		);
-
-		if (result != VK_SUCCESS)
-			Print("[Vulkan]: Error: failed to create swapchain image views");
-	}
-}
-
-void triton::BGraphicsBackend2Vulkan::CreateSwapchainRenderTargets()
-{
-	const usize renderTargetCount = _swapchain.images.size();
-
-	_swapchainRenderTargets.reserve(renderTargetCount);
-
-	for (usize i = 0; i < renderTargetCount; i++)
-	{
-		SGPUTextureResource colorAttachment = SGPUTextureResource(
-			(qword)_swapchain.images[i].image,
-			(qword)_swapchain.images[i].view,
-			0,
-			0,
-			ETextureFormat::BGRA8_SRGB,
-			(dword)ETextureUsageBit::ColorAttachment,
-			ETextureDimension::Texture2D,
-			cVector3(_swapchain.size.GetX(), _swapchain.size.GetY(), 0.0f),
-			0
-		);
-
-		const std::vector<SGPUTextureResource> colorAttachmentVec = { colorAttachment };
-
-		_swapchainRenderTargets.push_back(SGPURenderTargetResource(
-			(cpuword)1,
-			0,
-			colorAttachmentVec,
-			SGPUTextureResource::Invalid()
-		));
-	}
-}
-
-void triton::BGraphicsBackend2Vulkan::DestroySwapchainRenderTargets()
-{
-	for (auto& renderTarget : _swapchainRenderTargets)
-		renderTarget.Invalidate();
-}
-
-void triton::BGraphicsBackend2Vulkan::CreateSwapchainRenderPasses()
-{
-	_swapchainRenderPasses.reserve(_swapchainRenderTargets.size());
-	for (auto& renderTarget : _swapchainRenderTargets)
-		_swapchainRenderPasses.push_back(
-			CreateRenderPass(
-				renderTarget,
-				True,
-				cVector4(1.0f),
-				1.0f
-			)
-		);
-}
-
-void triton::BGraphicsBackend2Vulkan::DestroySwapchainRenderPasses()
-{
-	for (auto& renderPass : _swapchainRenderPasses)
-		DestroyRenderPass(renderPass);
-}
-
-void triton::BGraphicsBackend2Vulkan::CreateSwapchainShader()
-{
-	SShaderBytecodeFiles bytecodeFiles;
-	bytecodeFiles.vertexFilePath =
-		"C:/My/My_Projects_Programming/TritonEngine/runtime/data/shaders/builtin/passthrough_final.vert.spv";
-	bytecodeFiles.pixelFilePath =
-		"C:/My/My_Projects_Programming/TritonEngine/runtime/data/shaders/builtin/passthrough_final.frag.spv";
-	
-	_swapchainShader = CreateShader(
-		(dword)EShaderStageBit::Vertex | (dword)EShaderStageBit::Pixel,
-		bytecodeFiles
-	);
-}
-
-void triton::BGraphicsBackend2Vulkan::DestroySwapchainShader()
-{
-	if (_swapchainShader.IsValid() == True)
-	{
-		DestroyShader(_swapchainShader);
-		
-		_swapchainShader.Invalidate();
-	}
-}
-
-void triton::BGraphicsBackend2Vulkan::CreateSwapchainSemaphoresAndFences()
-{
-	VkResult result;
-
-	VkSemaphoreCreateInfo semaphoreCreateInfo = {};
-	semaphoreCreateInfo.sType = VK_STRUCTURE_TYPE_SEMAPHORE_CREATE_INFO;
-
-	_swapchainImageAvailableSemaphores.resize(_framesInFlight);
-
-	for (usize i = 0; i < _framesInFlight; i++)
-	{
-		result = vkCreateSemaphore(
-			_logicalDevice.device,
-			&semaphoreCreateInfo,
-			nullptr,
-			&_swapchainImageAvailableSemaphores[i].semaphore
-		);
-
-		if (result != VK_SUCCESS)
-			Print("[Vulkan]: Error: failed to create swapchain semaphore");
-	}
-
-	const usize renderFinishedSemaphoreCount = _swapchain.images.size();
-	_swapchainRenderFinishedSemaphores.resize(renderFinishedSemaphoreCount);
-
-	for (usize i = 0; i < renderFinishedSemaphoreCount; i++)
-	{
-		result = vkCreateSemaphore(
-			_logicalDevice.device,
-			&semaphoreCreateInfo,
-			nullptr,
-			&_swapchainRenderFinishedSemaphores[i].semaphore
-		);
-
-		if (result != VK_SUCCESS)
-			Print("[Vulkan]: Error: failed to create swapchain semaphore");
-	}
-
-	VkFenceCreateInfo fenceCreateInfo = {};
-	fenceCreateInfo.sType = VK_STRUCTURE_TYPE_FENCE_CREATE_INFO;
-	fenceCreateInfo.flags = VK_FENCE_CREATE_SIGNALED_BIT;
-
-	_swapchainFences.resize(_framesInFlight);
-
-	for (usize i = 0; i < _framesInFlight; i++)
-	{
-		result = vkCreateFence(
-			_logicalDevice.device,
-			&fenceCreateInfo,
-			nullptr,
-			&_swapchainFences[i].fence
-		);
-
-		if (result != VK_SUCCESS)
-			Print("[Vulkan]: Error: failed to create swapchain fence");
-	}
-}
-
-void triton::BGraphicsBackend2Vulkan::DestroySwapchainSemaphoresAndFences()
-{
-	for (auto& fence : _swapchainFences)
-		vkDestroyFence(
-			_logicalDevice.device,
-			fence.fence,
-			nullptr
-		);
-
-	for (auto& semaphore : _swapchainRenderFinishedSemaphores)
-		vkDestroySemaphore(
-			_logicalDevice.device,
-			semaphore.semaphore,
-			nullptr
-		);
-
-	for (auto& semaphore : _swapchainImageAvailableSemaphores)
-		vkDestroySemaphore(
-			_logicalDevice.device,
-			semaphore.semaphore,
 			nullptr
 		);
 }
@@ -3799,7 +3896,7 @@ void triton::BGraphicsBackend2Vulkan::InitializeTextureLayout(const SGPUTextureR
 		ERenderImageLayout::ShaderRead
 	);
 	ResetCommandBuffer(ERenderCommandBufferType::Secondary, ERenderCommandBufferResetOption::End);
-	ResetFence(ERenderCommandBufferType::Secondary);
-	SubmitCommands(ERenderCommandBufferType::Secondary);
-	WaitForFence(ERenderCommandBufferType::Secondary);
+	ResetSecondaryFence();
+	SubmitSecondaryCommands();
+	WaitForSecondaryFence();
 }

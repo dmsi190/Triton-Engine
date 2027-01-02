@@ -31,17 +31,6 @@ namespace triton
 		SQueue											_graphicsTransferPresentQueue = SQueue(0, 0, {});
 		SLogicalDevice									_logicalDevice;
 		SGPUBufferResource								_staging_buffer = SGPUBufferResource::Invalid();
-		SSwapchain										_swapchain;
-		std::vector<SGPURenderTargetResource>			_swapchainRenderTargets;
-		std::vector<SGPURenderPassResource>				_swapchainRenderPasses;
-		SGPUShaderResource								_swapchainShader = SGPUShaderResource::Invalid();
-		std::vector<SGPUPipelineResource>				_swapchainPipelines;
-		SGPUBindingGroupLayoutResource					_swapchainBindingGroupLayout = SGPUBindingGroupLayoutResource::Invalid();
-		std::vector<SGPUBindingGroupResource>			_swapchainBindingGroups;
-		std::vector<SSemaphore>							_swapchainImageAvailableSemaphores;
-		std::vector<SSemaphore>							_swapchainRenderFinishedSemaphores;
-		std::vector<SFence>								_swapchainFences;
-		SGPUTextureResource								_swapchainPresentTexture = SGPUTextureResource::Invalid();
 		VkDescriptorPool								_descriptorPool = VK_NULL_HANDLE;
 		std::vector<VkCommandBuffer>					_frameCommandBuffers;
 		std::vector<VkCommandBuffer>					_stagingCommandBuffers;
@@ -68,9 +57,12 @@ namespace triton
 
 		void Shutdown() override final;
 
-		void FinalizeSwapchain(const SGPUTextureResource& presentTexture) override final;
+		SGPUSwapchainResource CreateSwapchain(
+			const cVector2& size,
+			const SGPUTextureResource& present_texture
+		) override final;
 
-		void ReleaseSwapchainResources() override final;
+		void DestroySwapchain(SGPUSwapchainResource& swapchain) override final;
 
 		SGPUTextureResource CreateTexture(
 			types::boolean bCreateSampler,
@@ -176,9 +168,9 @@ namespace triton
 			const void* commandArgB
 		) override final;
 
-		void BeginFrame() override final;
+		void BeginFrame(const SGPUSwapchainResource& swapchain) override final;
 
-		void EndFrame() override final;
+		void EndFrame(const SGPUSwapchainResource& swapchain) override final;
 
 		void ExecuteImageBarrier(
 			ERenderCommandBufferType command_buffer,
@@ -227,11 +219,11 @@ namespace triton
 			types::usize size
 		);
 
-		void SubmitCommands(ERenderCommandBufferType command_buffer);
+		void SubmitSecondaryCommands();
 
-		void WaitForFence(ERenderCommandBufferType command_buffer);
+		void WaitForSecondaryFence();
 
-		void ResetFence(ERenderCommandBufferType command_buffer);
+		void ResetSecondaryFence();
 		
 	private:
 		void CreateInstance(types::boolean bEnableDebugging, const std::vector<const char*> extensions);
@@ -286,24 +278,6 @@ namespace triton
 			VkSurfaceCapabilitiesKHR capabilities,
 			const cVector2& size
 		);
-
-		void GetSwapchainImages();
-
-		void CreateSwapchainRenderTargets();
-
-		void DestroySwapchainRenderTargets();
-
-		void CreateSwapchainRenderPasses();
-
-		void DestroySwapchainRenderPasses();
-
-		void CreateSwapchainShader();
-
-		void DestroySwapchainShader();
-
-		void CreateSwapchainSemaphoresAndFences();
-
-		void DestroySwapchainSemaphoresAndFences();
 
 		void CreateStagingFence();
 
