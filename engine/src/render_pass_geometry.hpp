@@ -55,7 +55,9 @@ namespace triton
             types::f32 clearDepth,
             XShader* shader,
             ERenderPrimitiveTopology primitiveTopology,
-            const SViewport& viewport
+            const SViewport& viewport,
+            const SRenderPassSynchronizationInfo& pre_sync,
+            const SRenderPassSynchronizationInfo& post_sync
         );
         ~XRenderPassGeometry() override;
 

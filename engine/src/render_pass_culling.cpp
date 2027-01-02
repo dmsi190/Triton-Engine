@@ -15,8 +15,14 @@
 
 using namespace types;
 
-triton::XRenderPassCulling::XRenderPassCulling(const SMemAlloc& mem_alloc, cContext* context, XShader* shader) :
-    IRenderPass(mem_alloc, context, ERenderPassType::Culling, shader),
+triton::XRenderPassCulling::XRenderPassCulling(
+    const SMemAlloc& mem_alloc,
+    cContext* context,
+    XShader* shader,
+    const SRenderPassSynchronizationInfo& pre_sync,
+    const SRenderPassSynchronizationInfo& post_sync
+) :
+    IRenderPass(mem_alloc, context, ERenderPassType::Culling, shader, pre_sync, post_sync),
     _binding_group_layout(SGPUBindingGroupLayoutResource::Invalid()),
     _binding_groups(),
     _pipeline(SGPUPipelineResource::Invalid())

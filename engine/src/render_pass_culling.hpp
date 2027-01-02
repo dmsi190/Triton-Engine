@@ -24,7 +24,13 @@ namespace triton
         types::u32                                      _zero32 = 0;
 
     public:
-        explicit XRenderPassCulling(const SMemAlloc& mem_alloc, cContext* context, XShader* shader);
+        explicit XRenderPassCulling(
+            const SMemAlloc& mem_alloc,
+            cContext* context,
+            XShader* shader,
+            const SRenderPassSynchronizationInfo& pre_sync,
+            const SRenderPassSynchronizationInfo& post_sync
+        );
 
         ~XRenderPassCulling() override;
 
