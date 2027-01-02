@@ -109,8 +109,6 @@ namespace triton
 			types::boolean clear_render_target,
 			const cVector4& clear_color,
 			const types::f32 clear_depth,
-			const std::vector<ERenderResourceUsage>& src_render_target_attachments_usage,
-			const std::vector<ERenderResourceUsage>& dst_render_target_attachments_usage,
 			types::boolean waitForResult = types::False
 		);
 

@@ -53,8 +53,6 @@ namespace triton
             types::boolean bClearRenderTarget,
             const cVector4& clearColor,
             types::f32 clearDepth,
-            const std::vector<ERenderResourceUsage>& srcAttachmentsUsage,
-            const std::vector<ERenderResourceUsage>& dstAttachmentsUsage,
             XShader* shader,
             ERenderPrimitiveTopology primitiveTopology,
             const SViewport& viewport

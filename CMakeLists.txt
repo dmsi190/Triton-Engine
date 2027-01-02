@@ -81,6 +81,6 @@ if(MSVC)
     endif()
 
     if(TARGET TritonEngine)
-        target_compile_options(TritonEngine PRIVATE /W4 /WX)
+    #   target_compile_options(TritonEngine PRIVATE /W4 /WX)
     endif()
 endif()

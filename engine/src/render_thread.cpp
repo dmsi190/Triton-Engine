@@ -298,9 +298,7 @@ void triton::XRenderThread::ExecuteCommands(
 					*((SGPURenderTargetResource*)cmd._args._argA),
 					cmd._args._argB,
 					*(cVector4*)cmd._args._argC,
-					*(f32*)cmd._args._argD,
-					*(std::vector<ERenderResourceUsage>*)cmd._args._argE,
-					*(std::vector<ERenderResourceUsage>*)cmd._args._argF
+					*(f32*)cmd._args._argD
 				);
 				memcpy(&_sync->GetResultBuffer().data.mem[0], &resultRenderPass, sizeof(SGPURenderPassResource));
 				break;

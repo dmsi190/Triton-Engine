@@ -102,7 +102,7 @@ void triton::BGraphicsBackend2Vulkan::Initialize(
 	CreateCommandPoolsAndCommandBuffers();
 	CreateStagingBuffer(staging_buffer_byte_size);
 	CreateStagingFence();
-	CreateSwapchain(swapchainSize, framesInFlight);
+	CreateSwapchain(swapchainSize);
 	CreateDescriptorPool();
 }
 

@@ -413,21 +413,12 @@ void triton::XGraphics::CreateRenderPasses()
             _opaque_render_target->GetColorAttachmentSize(0).GetY()
         );
 
-        const std::vector<ERenderResourceUsage> src_render_target_attachments_usage = {
-            ERenderResourceUsage::Unknown, ERenderResourceUsage::Unknown
-        };
-        const std::vector<ERenderResourceUsage> dst_render_target_attachments_usage = {
-            ERenderResourceUsage::PixelShaderRead, ERenderResourceUsage::DepthAttachment
-        };
-
         _opaque_rigid_pass = CCreator::Create<XRenderPassGeometry>(
             _context,
             _opaque_render_target,
             True,
             cVector4(0.45f, 0.45f, 0.45f, 1.0f),
             1.0f,
-            src_render_target_attachments_usage,
-            dst_render_target_attachments_usage,
             _opaque_rigid_pbr_shader,
             ERenderPrimitiveTopology::TriangleList,
             viewport

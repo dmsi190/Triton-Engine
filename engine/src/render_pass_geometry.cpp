@@ -24,8 +24,6 @@ triton::XRenderPassGeometry::XRenderPassGeometry(
     boolean bClearRenderTarget,
     const cVector4& clearColor,
     f32 clearDepth,
-    const std::vector<ERenderResourceUsage>& srcAttachmentsUsage,
-    const std::vector<ERenderResourceUsage>& dstAttachmentsUsage,
     XShader* shader,
     ERenderPrimitiveTopology primitiveTopology,
     const SViewport& viewport
@@ -43,8 +41,6 @@ triton::XRenderPassGeometry::XRenderPassGeometry(
         bClearRenderTarget,
         clearColor,
         clearDepth,
-        srcAttachmentsUsage,
-        dstAttachmentsUsage,
         True
     );    
 

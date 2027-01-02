@@ -244,8 +244,6 @@ triton::SGPURenderPassResource triton::CRenderCommandProxy::CreateRenderPass(
     boolean clear_render_target,
     const cVector4& clear_color,
     const f32 clear_depth,
-    const std::vector<ERenderResourceUsage>& src_render_target_attachments_usage,
-    const std::vector<ERenderResourceUsage>& dst_render_target_attachments_usage,
     boolean waitForResult
 )
 {
@@ -254,9 +252,7 @@ triton::SGPURenderPassResource triton::CRenderCommandProxy::CreateRenderPass(
         (cpuword)&render_target_resource,
         (cpuword)clear_render_target,
         (cpuword)&clear_color,
-        (cpuword)&clear_depth,
-        (cpuword)&src_render_target_attachments_usage,
-        (cpuword)&dst_render_target_attachments_usage
+        (cpuword)&clear_depth
     ));
 
     if (waitForResult == True)
