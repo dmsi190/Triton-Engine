@@ -495,6 +495,21 @@ void triton::XRenderThread::ExecuteCommands(
 				);
 				break;
 			}
+			case ERenderCommand::ExecuteImageBarrier:
+			{
+				((BGraphicsBackend2Vulkan*)gfxBackend)->ExecuteImageBarrier(
+					ERenderCommandBufferType::Main,
+					*(SGPUTextureResource*)cmd._args._argA,
+					(ERenderPipelineStageBit)cmd._args._argB,
+					(ERenderPipelineStageBit)cmd._args._argC,
+					(ERenderResourceAccessBit)cmd._args._argD,
+					(ERenderResourceAccessBit)cmd._args._argE,
+					(ERenderImageAspectBit)cmd._args._argF,
+					(ERenderImageLayout)cmd._args._argG,
+					(ERenderImageLayout)cmd._args._argH
+				);
+				break;
+			}
 		}
 	}
 }

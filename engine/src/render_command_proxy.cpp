@@ -456,3 +456,33 @@ void triton::CRenderCommandProxy::ExecuteBufferBarrier(
             GetSynchronization()->
             WaitForRenderCommandResult<void*>();
 }
+
+void triton::CRenderCommandProxy::ExecuteImageBarrier(
+    const SGPUTextureResource& buffer,
+    ERenderPipelineStageBit src_stage,
+    ERenderPipelineStageBit dst_stage,
+    ERenderResourceAccessBit src_access,
+    ERenderResourceAccessBit dst_access,
+    ERenderImageAspectBit aspect,
+    ERenderImageLayout src_layout,
+    ERenderImageLayout dst_layout,
+    types::boolean waitForResult
+)
+{
+    _context->GetSubsystem<XEngine>()->GetRenderCommandRecorder()->PushCommand(SRenderCommand(
+        ERenderCommand::ExecuteImageBarrier,
+        (cpuword)&buffer,
+        (cpuword)src_stage,
+        (cpuword)dst_stage,
+        (cpuword)src_access,
+        (cpuword)dst_access,
+        (cpuword)aspect,
+        (cpuword)src_layout,
+        (cpuword)dst_layout
+    ));
+
+    if (waitForResult == True)
+        _context->GetSubsystem<XEngine>()->
+            GetSynchronization()->
+            WaitForRenderCommandResult<void*>();
+}

@@ -23,6 +23,8 @@
 #include "render_command_buffer_type_enum.hpp"
 #include "render_pipeline_stage_bit_enum.hpp"
 #include "render_resource_access_bit_enum.hpp"
+#include "render_image_aspect_bit_enum.hpp"
+#include "render_image_layout_enum.hpp"
 
 namespace triton
 {
@@ -167,6 +169,18 @@ namespace triton
 			ERenderPipelineStageBit dst_stage,
 			ERenderResourceAccessBit src_access,
 			ERenderResourceAccessBit dst_access,
+			types::boolean waitForResult = types::False
+		);
+
+		static void ExecuteImageBarrier(
+			const SGPUTextureResource& buffer,
+			ERenderPipelineStageBit src_stage,
+			ERenderPipelineStageBit dst_stage,
+			ERenderResourceAccessBit src_access,
+			ERenderResourceAccessBit dst_access,
+			ERenderImageAspectBit aspect,
+			ERenderImageLayout src_layout,
+			ERenderImageLayout dst_layout,
 			types::boolean waitForResult = types::False
 		);
 	};

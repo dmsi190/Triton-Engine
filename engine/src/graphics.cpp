@@ -401,7 +401,10 @@ void triton::XGraphics::CreateRenderPasses()
     );*/
 
     {
-        _culling_pass = CCreator::Create<XRenderPassCulling>(_context, _culling_shader);
+        _culling_pass = CCreator::Create<XRenderPassCulling>(
+            _context,
+            _culling_shader
+        );
     }
 
     {

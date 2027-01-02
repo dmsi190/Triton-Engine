@@ -7,6 +7,7 @@
 #include "render_pass_type_enum.hpp"
 #include "render_pipeline_stage_bit_enum.hpp"
 #include "render_resource_access_bit_enum.hpp"
+#include "render_image_aspect_bit_enum.hpp"
 #include "render_image_layout_enum.hpp"
 #include "types.hpp"
 
@@ -29,6 +30,7 @@ namespace triton
 
     struct SSynchronizedTextureResource : public SSynchronizedResource
     {
+        ERenderImageAspectBit aspect;
         ERenderImageLayout src_layout;
         ERenderImageLayout dst_layout;
     };
