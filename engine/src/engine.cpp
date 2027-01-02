@@ -50,8 +50,6 @@ void triton::XEngine::Initialize()
 {
 	CThreadGuard::CaptureMainThreadId();
 
-	const SCapabilities& caps = _app->GetCapabilities();
-
 	// NOTE: The order of the objects registered below matters
 
 	// Register Engine as subsystem

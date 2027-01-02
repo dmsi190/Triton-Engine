@@ -266,7 +266,7 @@ namespace triton
 
 		void DestroyCommandPoolsAndCommandBuffers();
 
-		void CreateSwapchain(const cVector2& size, types::usize framesInFlight);
+		void CreateSwapchain(const cVector2& size);
 
 		void DestroySwapchain();
 

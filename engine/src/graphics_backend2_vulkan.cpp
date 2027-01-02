@@ -369,7 +369,7 @@ void triton::BGraphicsBackend2Vulkan::WriteTexture(
 
 		const usize staging_buffer_byte_size = _staging_buffer.byte_size;
 
-		const usize row_byte_size = texture.size.GetX() * pixel_byte_size;
+		const usize row_byte_size = (usize)texture.size.GetX() * pixel_byte_size;
 		const usize rows_per_staging = staging_buffer_byte_size / row_byte_size;
 
 		if (!rows_per_staging)
@@ -378,8 +378,8 @@ void triton::BGraphicsBackend2Vulkan::WriteTexture(
 			return;
 		}
 
-		const usize row_width = texture.size.GetX();
-		const usize row_count = texture.size.GetY();
+		const usize row_width = (usize)texture.size.GetX();
+		const usize row_count = (usize)texture.size.GetY();
 		
 		usize cur_row = 0;
 
@@ -409,8 +409,8 @@ void triton::BGraphicsBackend2Vulkan::WriteTexture(
 
 			vkUnmapMemory(_logicalDevice.device, staging_memory);
 
-			const cVector3 image_offset = cVector3(0, cur_row, 0);
-			const cVector3 rect_size = cVector3(row_width, rows_to_write, 1);
+			const cVector3 image_offset = cVector3(0, (f32)cur_row, 0);
+			const cVector3 rect_size = cVector3((f32)row_width, (f32)rows_to_write, 1);
 
 			ResetCommandBuffer(ERenderCommandBufferType::Secondary, ERenderCommandBufferResetOption::Clear);
 			ResetCommandBuffer(ERenderCommandBufferType::Secondary, ERenderCommandBufferResetOption::Begin);
@@ -829,7 +829,7 @@ triton::SGPUPipelineResource triton::BGraphicsBackend2Vulkan::CreatePipeline(
 		{
 			vertexInputStateCreateInfo.vertexBindingDescriptionCount = 1;
 			vertexInputStateCreateInfo.pVertexBindingDescriptions = &vertexInputBinding;
-			vertexInputStateCreateInfo.vertexAttributeDescriptionCount = vertexInputAttributes.size();
+			vertexInputStateCreateInfo.vertexAttributeDescriptionCount = (uint32_t)vertexInputAttributes.size();
 			vertexInputStateCreateInfo.pVertexAttributeDescriptions = vertexInputAttributes.data();
 		}
 
@@ -843,8 +843,8 @@ triton::SGPUPipelineResource triton::BGraphicsBackend2Vulkan::CreatePipeline(
 		VkRect2D scissor = {};
 		scissor.offset.x = 0;
 		scissor.offset.y = 0;
-		scissor.extent.width = viewport->get().rect.GetZ();
-		scissor.extent.height = viewport->get().rect.GetW();
+		scissor.extent.width = (uint32_t)viewport->get().rect.GetZ();
+		scissor.extent.height = (uint32_t)viewport->get().rect.GetW();
 
 		VkPipelineViewportStateCreateInfo viewportStateCreateInfo = {};
 		viewportStateCreateInfo.sType = VK_STRUCTURE_TYPE_PIPELINE_VIEWPORT_STATE_CREATE_INFO;
@@ -904,7 +904,7 @@ triton::SGPUPipelineResource triton::BGraphicsBackend2Vulkan::CreatePipeline(
 					(VkDescriptorSetLayout)bindingGroupLayouts.at(i).instance
 				);
 			
-			pipelineLayoutCreateInfo.setLayoutCount = nativeDescriptorSetLayouts.size();
+			pipelineLayoutCreateInfo.setLayoutCount = (uint32_t)nativeDescriptorSetLayouts.size();
 			pipelineLayoutCreateInfo.pSetLayouts = nativeDescriptorSetLayouts.data();
 		}
 
@@ -933,7 +933,7 @@ triton::SGPUPipelineResource triton::BGraphicsBackend2Vulkan::CreatePipeline(
 
 		VkGraphicsPipelineCreateInfo graphicsPipelineCreateInfo = {};
 		graphicsPipelineCreateInfo.sType = VK_STRUCTURE_TYPE_GRAPHICS_PIPELINE_CREATE_INFO;
-		graphicsPipelineCreateInfo.stageCount = stageCount;
+		graphicsPipelineCreateInfo.stageCount = (uint32_t)stageCount;
 		graphicsPipelineCreateInfo.pStages = stageCreateInfos.data();
 		graphicsPipelineCreateInfo.pVertexInputState = &vertexInputStateCreateInfo;
 		graphicsPipelineCreateInfo.pInputAssemblyState = &inputAssemblyStateCreateInfo;
@@ -1004,7 +1004,7 @@ triton::SGPUPipelineResource triton::BGraphicsBackend2Vulkan::CreatePipeline(
 						(VkDescriptorSetLayout)bindingGroupLayouts.at(i).instance
 					);
 
-				pipeline_layout_create_info.setLayoutCount = native_descriptor_set_layouts.size();
+				pipeline_layout_create_info.setLayoutCount = (uint32_t)native_descriptor_set_layouts.size();
 				pipeline_layout_create_info.pSetLayouts = native_descriptor_set_layouts.data();
 			}
 
@@ -1028,7 +1028,6 @@ triton::SGPUPipelineResource triton::BGraphicsBackend2Vulkan::CreatePipeline(
 			);
 		}
 
-		VkPipeline pipeline;
 		VkComputePipelineCreateInfo compute_pipeline_create_info = {};
 
 		{
@@ -1087,7 +1086,7 @@ triton::SGPUBindingGroupLayoutResource triton::BGraphicsBackend2Vulkan::CreateBi
 
 	for (usize i = 0; i < bindingCount; ++i)
 	{
-		nativeBindings[i].binding = bindings[i].index;
+		nativeBindings[i].binding = (uint32_t)bindings[i].index;
 
 		if (bindings[i].type == ERenderBindingGroupBindingType::StorageBuffer)
 			nativeBindings[i].descriptorType = VK_DESCRIPTOR_TYPE_STORAGE_BUFFER;
@@ -1106,7 +1105,7 @@ triton::SGPUBindingGroupLayoutResource triton::BGraphicsBackend2Vulkan::CreateBi
 
 	VkDescriptorSetLayoutCreateInfo descriptorSetLayoutInfo = {};
 	descriptorSetLayoutInfo.sType = VK_STRUCTURE_TYPE_DESCRIPTOR_SET_LAYOUT_CREATE_INFO;
-	descriptorSetLayoutInfo.bindingCount = nativeBindings.size();
+	descriptorSetLayoutInfo.bindingCount = (uint32_t)nativeBindings.size();
 	descriptorSetLayoutInfo.pBindings = nativeBindings.data();
 
 	VkDescriptorSetLayout descriptorSetLayout = VK_NULL_HANDLE;
@@ -1197,7 +1196,7 @@ triton::SGPUBindingGroupResource triton::BGraphicsBackend2Vulkan::CreateBindingG
 			VkWriteDescriptorSet writeDescriptorSet = {};
 			writeDescriptorSet.sType = VK_STRUCTURE_TYPE_WRITE_DESCRIPTOR_SET;
 			writeDescriptorSet.dstSet = descriptorSet;
-			writeDescriptorSet.dstBinding = bindingGroupBinding.index;
+			writeDescriptorSet.dstBinding = (uint32_t)bindingGroupBinding.index;
 			writeDescriptorSet.dstArrayElement = 0;
 			writeDescriptorSet.descriptorType = VK_DESCRIPTOR_TYPE_STORAGE_BUFFER;
 			writeDescriptorSet.descriptorCount = 1;
@@ -1220,7 +1219,7 @@ triton::SGPUBindingGroupResource triton::BGraphicsBackend2Vulkan::CreateBindingG
 			VkWriteDescriptorSet writeDescriptorSet = {};
 			writeDescriptorSet.sType = VK_STRUCTURE_TYPE_WRITE_DESCRIPTOR_SET;
 			writeDescriptorSet.dstSet = descriptorSet;
-			writeDescriptorSet.dstBinding = bindingGroupBinding.index;
+			writeDescriptorSet.dstBinding = (uint32_t)bindingGroupBinding.index;
 			writeDescriptorSet.dstArrayElement = 0;
 			writeDescriptorSet.descriptorType = VK_DESCRIPTOR_TYPE_COMBINED_IMAGE_SAMPLER;
 			writeDescriptorSet.descriptorCount = 1;
@@ -1232,7 +1231,7 @@ triton::SGPUBindingGroupResource triton::BGraphicsBackend2Vulkan::CreateBindingG
 
 	vkUpdateDescriptorSets(
 		_logicalDevice.device,
-		nativeWriteDescriptorSetElements.size(),
+		(uint32_t)nativeWriteDescriptorSetElements.size(),
 		nativeWriteDescriptorSetElements.data(),
 		0,
 		nullptr
@@ -1307,7 +1306,7 @@ triton::SGPURenderPassResource triton::BGraphicsBackend2Vulkan::CreateRenderPass
 		attachments[i].initialLayout = VK_IMAGE_LAYOUT_COLOR_ATTACHMENT_OPTIMAL;
 		attachments[i].finalLayout = VK_IMAGE_LAYOUT_COLOR_ATTACHMENT_OPTIMAL;
 
-		colorReferences[i].attachment = i;
+		colorReferences[i].attachment = (uint32_t)i;
 		colorReferences[i].layout = VK_IMAGE_LAYOUT_COLOR_ATTACHMENT_OPTIMAL;
 	}
 
@@ -1324,13 +1323,13 @@ triton::SGPURenderPassResource triton::BGraphicsBackend2Vulkan::CreateRenderPass
 		attachments[colorAttachmentCount].initialLayout = VK_IMAGE_LAYOUT_DEPTH_STENCIL_ATTACHMENT_OPTIMAL;
 		attachments[colorAttachmentCount].finalLayout = VK_IMAGE_LAYOUT_DEPTH_STENCIL_ATTACHMENT_OPTIMAL;
 
-		depthReference.attachment = colorAttachmentCount;
+		depthReference.attachment = (uint32_t)colorAttachmentCount;
 		depthReference.layout = VK_IMAGE_LAYOUT_DEPTH_STENCIL_ATTACHMENT_OPTIMAL;
 	}
 
 	VkRenderPassCreateInfo createInfo = {};
 	createInfo.sType = VK_STRUCTURE_TYPE_RENDER_PASS_CREATE_INFO;
-	createInfo.attachmentCount = attachments.size();
+	createInfo.attachmentCount = (uint32_t)attachments.size();
 	createInfo.pAttachments = attachments.data();
 
 	VkRenderPass renderPass = VK_NULL_HANDLE;
@@ -1358,8 +1357,8 @@ triton::SGPURenderPassResource triton::BGraphicsBackend2Vulkan::CreateRenderPass
 	framebufferCreateInfo.renderPass = renderPass;
 	framebufferCreateInfo.attachmentCount = (uint32_t)attachments.size();
 	framebufferCreateInfo.pAttachments = framebufferAttachments.data();
-	framebufferCreateInfo.width = renderTarget.color_attachments[0].size.GetX();
-	framebufferCreateInfo.height = renderTarget.color_attachments[0].size.GetY();
+	framebufferCreateInfo.width = (uint32_t)renderTarget.color_attachments[0].size.GetX();
+	framebufferCreateInfo.height = (uint32_t)renderTarget.color_attachments[0].size.GetY();
 	framebufferCreateInfo.layers = 1;
 
 	VkFramebuffer framebuffer = VK_NULL_HANDLE;
@@ -1557,14 +1556,12 @@ void triton::BGraphicsBackend2Vulkan::Dispatch(
 	for (usize i = 0; i < binding_groups.size(); ++i)
 		native_descriptor_sets.push_back((VkDescriptorSet)binding_groups.at(i).instance);
 
-	const usize first_set_index = binding_groups.at(0).index;
-
 	vkCmdBindDescriptorSets(
 		_frameCommandBuffers[_currentFrame],
 		VK_PIPELINE_BIND_POINT_COMPUTE,
 		(VkPipelineLayout)pipeline.layout,
 		0,
-		native_descriptor_sets.size(),
+		(uint32_t)native_descriptor_sets.size(),
 		native_descriptor_sets.data(),
 		0,
 		nullptr
@@ -1572,9 +1569,9 @@ void triton::BGraphicsBackend2Vulkan::Dispatch(
 
 	vkCmdDispatch(
 		_frameCommandBuffers[_currentFrame],
-		work_group_count.GetX(),
-		work_group_count.GetY(),
-		work_group_count.GetZ()
+		(uint32_t)work_group_count.GetX(),
+		(uint32_t)work_group_count.GetY(),
+		(uint32_t)work_group_count.GetZ()
 	);
 }
 
@@ -1692,7 +1689,7 @@ void triton::BGraphicsBackend2Vulkan::AddCommandToBuffer(
 			sizeof(u32),
 			(VkBuffer)CGraphicsBuffers::GetDrawCommandMainBuffer()->GetGPUResource().instance,
 			0,
-			_context->GetSubsystem<XEngine>()->GetApplication()->GetCapabilities().render_group_count,
+			(uint32_t)_context->GetSubsystem<XEngine>()->GetApplication()->GetCapabilities().render_group_count,
 			sizeof(SGeometryDrawInfo)
 		);
 	}
@@ -1705,8 +1702,8 @@ void triton::BGraphicsBackend2Vulkan::AddCommandToBuffer(
 		SViewport viewport = *(SViewport*)commandArgA;
 
 		VkRect2D nativeScissor;
-		nativeScissor.extent.width = viewport.rect.GetZ();
-		nativeScissor.extent.height = viewport.rect.GetW();
+		nativeScissor.extent.width = (uint32_t)viewport.rect.GetZ();
+		nativeScissor.extent.height = (uint32_t)viewport.rect.GetW();
 
 		vkCmdSetScissor(_frameCommandBuffers[_currentFrame], 0, 1, &nativeScissor);
 	}
@@ -1780,8 +1777,8 @@ void triton::BGraphicsBackend2Vulkan::AddCommandToBuffer(
 			_frameCommandBuffers[_currentFrame],
 			VK_PIPELINE_BIND_POINT_GRAPHICS,
 			(VkPipelineLayout)pipeline.layout,
-			firstSetIndex,
-			nativeDescriptorSets.size(),
+			(uint32_t)firstSetIndex,
+			(uint32_t)nativeDescriptorSets.size(),
 			nativeDescriptorSets.data(),
 			0,
 			nullptr
@@ -1840,8 +1837,8 @@ void triton::BGraphicsBackend2Vulkan::EndFrame()
 	renderPassBeginInfo.renderPass = (VkRenderPass)_swapchainRenderPasses[imageIndex].instance;
 	renderPassBeginInfo.framebuffer = (VkFramebuffer)_swapchainRenderPasses[imageIndex].framebuffer;
 	renderPassBeginInfo.renderArea.offset = { 0, 0 };
-	renderPassBeginInfo.renderArea.extent.width = _swapchain.size.GetX();
-	renderPassBeginInfo.renderArea.extent.height = _swapchain.size.GetY();
+	renderPassBeginInfo.renderArea.extent.width = (uint32_t)_swapchain.size.GetX();
+	renderPassBeginInfo.renderArea.extent.height = (uint32_t)_swapchain.size.GetY();
 	renderPassBeginInfo.clearValueCount = 1;
 	renderPassBeginInfo.pClearValues = &clearValue;
 
@@ -2166,8 +2163,6 @@ void triton::BGraphicsBackend2Vulkan::SubmitCommands(ERenderCommandBufferType co
 		fence = _stagingFences[_currentFrame].fence;
 	}
 
-	VkPipelineStageFlags waitStage = VK_PIPELINE_STAGE_COLOR_ATTACHMENT_OUTPUT_BIT;
-
 	VkSubmitInfo submitInfo = {};
 	submitInfo.sType = VK_STRUCTURE_TYPE_SUBMIT_INFO;
 	submitInfo.waitSemaphoreCount = 0;
@@ -2265,13 +2260,13 @@ void triton::BGraphicsBackend2Vulkan::CreateInstance(
 
 	VkValidationFeaturesEXT validationFeatures = {};
 	validationFeatures.sType = VK_STRUCTURE_TYPE_VALIDATION_FEATURES_EXT;
-	validationFeatures.enabledValidationFeatureCount = featuresEnabled.size();
+	validationFeatures.enabledValidationFeatureCount = (uint32_t)featuresEnabled.size();
 	validationFeatures.pEnabledValidationFeatures = featuresEnabled.data();
 
 	VkInstanceCreateInfo createInfo = {};
 	createInfo.sType = VK_STRUCTURE_TYPE_INSTANCE_CREATE_INFO;
 	createInfo.pApplicationInfo = &applicationInfo;
-	createInfo.enabledExtensionCount = (uint32_t)(validExtensions.size());
+	createInfo.enabledExtensionCount = (uint32_t)validExtensions.size();
 	createInfo.ppEnabledExtensionNames = validExtensions.data();
 
 	if (bEnableDebugging == True)
@@ -2701,7 +2696,7 @@ void triton::BGraphicsBackend2Vulkan::CreateLogicalDevice()
 	createInfo.sType = VK_STRUCTURE_TYPE_DEVICE_CREATE_INFO;
 	createInfo.queueCreateInfoCount = (uint32_t)queueCreateInfos.size();
 	createInfo.pQueueCreateInfos = queueCreateInfos.data();
-	createInfo.enabledExtensionCount = extensions.size();
+	createInfo.enabledExtensionCount = (uint32_t)extensions.size();
 	createInfo.ppEnabledExtensionNames = extensions.data();
 	createInfo.pNext = &features12;
 
@@ -2717,36 +2712,36 @@ void triton::BGraphicsBackend2Vulkan::CreateLogicalDevice()
 
 	vkGetDeviceQueue(
 		_logicalDevice.device,
-		_graphicsQueue.familyIndex,
-		_graphicsQueue.queueIndex,
+		(uint32_t)_graphicsQueue.familyIndex,
+		(uint32_t)_graphicsQueue.queueIndex,
 		&_graphicsQueue.queue
 	);
 
 	vkGetDeviceQueue(
 		_logicalDevice.device,
-		_transferQueue.familyIndex,
-		_transferQueue.queueIndex,
+		(uint32_t)_transferQueue.familyIndex,
+		(uint32_t)_transferQueue.queueIndex,
 		&_transferQueue.queue
 	);
 
 	vkGetDeviceQueue(
 		_logicalDevice.device,
-		_computeQueue.familyIndex,
-		_computeQueue.queueIndex,
+		(uint32_t)_computeQueue.familyIndex,
+		(uint32_t)_computeQueue.queueIndex,
 		&_computeQueue.queue
 	);
 
 	vkGetDeviceQueue(
 		_logicalDevice.device,
-		_presentQueue.familyIndex,
-		_presentQueue.queueIndex,
+		(uint32_t)_presentQueue.familyIndex,
+		(uint32_t)_presentQueue.queueIndex,
 		&_presentQueue.queue
 	);
 
 	vkGetDeviceQueue(
 		_logicalDevice.device,
-		_graphicsTransferPresentQueue.familyIndex,
-		_graphicsTransferPresentQueue.queueIndex,
+		(uint32_t)_graphicsTransferPresentQueue.familyIndex,
+		(uint32_t)_graphicsTransferPresentQueue.queueIndex,
 		&_graphicsTransferPresentQueue.queue
 	);
 }
@@ -2764,7 +2759,7 @@ void triton::BGraphicsBackend2Vulkan::CreateCommandPoolsAndCommandBuffers()
 	VkCommandPoolCreateInfo graphicsCreateInfo = {};
 	graphicsCreateInfo.sType = VK_STRUCTURE_TYPE_COMMAND_POOL_CREATE_INFO;
 	graphicsCreateInfo.flags = VK_COMMAND_POOL_CREATE_RESET_COMMAND_BUFFER_BIT;
-	graphicsCreateInfo.queueFamilyIndex = _graphicsQueue.familyIndex;
+	graphicsCreateInfo.queueFamilyIndex = (uint32_t)_graphicsQueue.familyIndex;
 
 	result = vkCreateCommandPool(
 		_logicalDevice.device,
@@ -2779,7 +2774,7 @@ void triton::BGraphicsBackend2Vulkan::CreateCommandPoolsAndCommandBuffers()
 	VkCommandPoolCreateInfo transferCreateInfo = {};
 	transferCreateInfo.sType = VK_STRUCTURE_TYPE_COMMAND_POOL_CREATE_INFO;
 	transferCreateInfo.flags = VK_COMMAND_POOL_CREATE_RESET_COMMAND_BUFFER_BIT;
-	transferCreateInfo.queueFamilyIndex = _transferQueue.familyIndex;
+	transferCreateInfo.queueFamilyIndex = (uint32_t)_transferQueue.familyIndex;
 
 	result = vkCreateCommandPool(
 		_logicalDevice.device,
@@ -2794,7 +2789,7 @@ void triton::BGraphicsBackend2Vulkan::CreateCommandPoolsAndCommandBuffers()
 	VkCommandPoolCreateInfo computeCreateInfo = {};
 	computeCreateInfo.sType = VK_STRUCTURE_TYPE_COMMAND_POOL_CREATE_INFO;
 	computeCreateInfo.flags = VK_COMMAND_POOL_CREATE_RESET_COMMAND_BUFFER_BIT;
-	computeCreateInfo.queueFamilyIndex = _computeQueue.familyIndex;
+	computeCreateInfo.queueFamilyIndex = (uint32_t)_computeQueue.familyIndex;
 
 	result = vkCreateCommandPool(
 		_logicalDevice.device,
@@ -2809,7 +2804,7 @@ void triton::BGraphicsBackend2Vulkan::CreateCommandPoolsAndCommandBuffers()
 	VkCommandPoolCreateInfo graphicsPresentCreateInfo = {};
 	graphicsPresentCreateInfo.sType = VK_STRUCTURE_TYPE_COMMAND_POOL_CREATE_INFO;
 	graphicsPresentCreateInfo.flags = VK_COMMAND_POOL_CREATE_RESET_COMMAND_BUFFER_BIT;
-	graphicsPresentCreateInfo.queueFamilyIndex = _graphicsTransferPresentQueue.familyIndex;
+	graphicsPresentCreateInfo.queueFamilyIndex = (uint32_t)_graphicsTransferPresentQueue.familyIndex;
 
 	result = vkCreateCommandPool(
 		_logicalDevice.device,
@@ -2906,14 +2901,14 @@ void triton::BGraphicsBackend2Vulkan::DestroyCommandPoolsAndCommandBuffers()
 	vkFreeCommandBuffers(
 		_logicalDevice.device,
 		_graphicsTransferPresentQueue.commandPool,
-		_stagingCommandBuffers.size(),
+		(uint32_t)_stagingCommandBuffers.size(),
 		_stagingCommandBuffers.data()
 	);
 
 	vkFreeCommandBuffers(
 		_logicalDevice.device,
 		_graphicsTransferPresentQueue.commandPool,
-		_frameCommandBuffers.size(),
+		(uint32_t)_frameCommandBuffers.size(),
 		_frameCommandBuffers.data()
 	);
 
@@ -2963,7 +2958,7 @@ void triton::BGraphicsBackend2Vulkan::DestroyCommandPoolsAndCommandBuffers()
 	);
 }
 
-void triton::BGraphicsBackend2Vulkan::CreateSwapchain(const cVector2& size, usize framesInFlight)
+void triton::BGraphicsBackend2Vulkan::CreateSwapchain(const cVector2& size)
 {
 	VkResult result;
 
@@ -3164,8 +3159,8 @@ void triton::BGraphicsBackend2Vulkan::CreateDescriptorPool()
 
 	VkDescriptorPoolSize sizes[] =
 	{
-		{ VK_DESCRIPTOR_TYPE_STORAGE_BUFFER, caps.maxStorageBufferBindingCount },
-		{ VK_DESCRIPTOR_TYPE_COMBINED_IMAGE_SAMPLER, caps.maxTextureSamplerBindingCount }
+		{ VK_DESCRIPTOR_TYPE_STORAGE_BUFFER, (uint32_t)caps.maxStorageBufferBindingCount },
+		{ VK_DESCRIPTOR_TYPE_COMBINED_IMAGE_SAMPLER, (uint32_t)caps.maxTextureSamplerBindingCount }
 	};
 
 	VkDescriptorPoolCreateInfo poolInfo = {};
@@ -3173,7 +3168,7 @@ void triton::BGraphicsBackend2Vulkan::CreateDescriptorPool()
 	poolInfo.flags = VK_DESCRIPTOR_POOL_CREATE_FREE_DESCRIPTOR_SET_BIT;
 	poolInfo.poolSizeCount = std::size(sizes);
 	poolInfo.pPoolSizes = &sizes[0];
-	poolInfo.maxSets = caps.maxBindingGroupCount;
+	poolInfo.maxSets = (uint32_t)caps.maxBindingGroupCount;
 
 	VkResult result = vkCreateDescriptorPool(
 		_logicalDevice.device,
@@ -3310,7 +3305,7 @@ void triton::BGraphicsBackend2Vulkan::GetSwapchainImages()
 		createInfo.subresourceRange.baseArrayLayer = 0;
 		createInfo.subresourceRange.layerCount = 1;
 
-		VkResult result = vkCreateImageView(
+		result = vkCreateImageView(
 			_logicalDevice.device,
 			&createInfo,
 			nullptr,
@@ -3525,8 +3520,6 @@ usize triton::BGraphicsBackend2Vulkan::FindProperMemoryTypeIndex(
 	dword requiredMemoryPropertyBits
 )
 {
-	uint32_t memoryTypeIndex = UINT32_MAX;
-
 	for (usize i = 0; i < memoryProperties.memoryTypeCount; ++i)
 	{
 		const bool typeSupported = (requirements.memoryTypeBits & (1u << i)) != 0;
@@ -3578,7 +3571,7 @@ VkDeviceMemory triton::BGraphicsBackend2Vulkan::AllocateDeviceMemory(
 	VkMemoryAllocateInfo memoryAllocateInfo = {};
 	memoryAllocateInfo.sType = VK_STRUCTURE_TYPE_MEMORY_ALLOCATE_INFO;
 	memoryAllocateInfo.allocationSize = requirements.size;
-	memoryAllocateInfo.memoryTypeIndex = memoryTypeIndex;
+	memoryAllocateInfo.memoryTypeIndex = (uint32_t)memoryTypeIndex;
 
 	VkDeviceMemory memory = VK_NULL_HANDLE;
 

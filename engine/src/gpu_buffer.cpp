@@ -62,7 +62,7 @@ triton::GPUBufferStagingIndex triton::XGPUBuffer::AcquireStagingIndex()
         {
             _occupancy_buffer[i] = 1;
 
-            return i;
+            return (GPUBufferStagingIndex)i;
         }
     }
 

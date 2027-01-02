@@ -173,7 +173,7 @@ namespace triton
 			return _mat;
 		}
 
-		inline cVector4 GetRow(types::usize row_index) const
+		inline cVector4 GetRow(types::s32 row_index) const
 		{
 			return cVector4(glm::row<glm::mat4>(_mat, row_index));
 		}

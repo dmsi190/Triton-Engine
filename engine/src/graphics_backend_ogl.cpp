@@ -101,7 +101,7 @@ void triton::XGraphicsBackendOGL::ClearDepth(const f32 depth)
 void triton::XGraphicsBackendOGL::ClearFramebufferColor(usize bufferIndex, const cVector4& color)
 {
     GLfloat buff[] = { color.GetX(), color.GetY(), color.GetZ(), color.GetW() };
-    glClearBufferfv(GL_COLOR, bufferIndex, &buff[0]);
+    glClearBufferfv(GL_COLOR, (GLint)bufferIndex, &buff[0]);
 }
 
 void triton::XGraphicsBackendOGL::ClearFramebufferDepth(f32 depth)
@@ -119,11 +119,11 @@ void triton::XGraphicsBackendOGL::Draw(
 {
     glDrawElementsInstancedBaseVertex(
         GL_TRIANGLES,
-        indexCount,
+        (GLsizei)indexCount,
         GL_UNSIGNED_INT,
         (const void*)(indexElementOffset * sizeof(u32)),
-        instanceCount,
-        vertexElementOffset
+        (GLsizei)instanceCount,
+        (GLint)vertexElementOffset
     );
 }
 
@@ -134,7 +134,7 @@ void triton::XGraphicsBackendOGL::DrawQuad()
 
 void triton::XGraphicsBackendOGL::DrawQuads(usize count)
 {
-    glDrawArraysInstanced(GL_TRIANGLE_STRIP, 0, 4, count);
+    glDrawArraysInstanced(GL_TRIANGLE_STRIP, 0, 4, (GLsizei)count);
 }
 
 triton::SGPUShaderResource triton::XGraphicsBackendOGL::CreateShader(
@@ -215,8 +215,8 @@ triton::SGPUShaderResource triton::XGraphicsBackendOGL::CreateShader(
 
     const char* vertexShaderStrPtr = finalVertexCppStr.c_str();
     const char* fragmentShaderStrPtr = finalFragmentCppStr.c_str();
-    const GLint vertexShaderStrByteSize = strlen(vertexShaderStrPtr);
-    const GLint fragmentShaderStrByteSize = strlen(fragmentShaderStrPtr);
+    const GLint vertexShaderStrByteSize = (GLint)strlen(vertexShaderStrPtr);
+    const GLint fragmentShaderStrByteSize = (GLint)strlen(fragmentShaderStrPtr);
     GLuint instance = glCreateProgram();
     const GLuint vertexShader = glCreateShader(GL_VERTEX_SHADER);
     const GLuint fragmentShader = glCreateShader(GL_FRAGMENT_SHADER);
@@ -267,7 +267,7 @@ void triton::XGraphicsBackendOGL::UnbindShader()
 
 void triton::XGraphicsBackendOGL::DestroyShader(const SGPUShaderResource& shader)
 {
-    glDeleteProgram(shader.instance);
+    glDeleteProgram((GLuint)shader.instance);
 }
 
 void triton::XGraphicsBackendOGL::SetShaderUniform(
@@ -276,7 +276,7 @@ void triton::XGraphicsBackendOGL::SetShaderUniform(
     const glm::mat4& matrix
 )
 {
-    glUniformMatrix4fv(glGetUniformLocation(shader.instance, name.c_str()), 1, GL_FALSE, &matrix[0][0]);
+    glUniformMatrix4fv(glGetUniformLocation((GLuint)shader.instance, name.c_str()), 1, GL_FALSE, &matrix[0][0]);
 }
 
 void triton::XGraphicsBackendOGL::SetShaderUniform(
@@ -286,7 +286,7 @@ void triton::XGraphicsBackendOGL::SetShaderUniform(
     const types::f32* values
 )
 {
-    glUniform4fv(glGetUniformLocation(shader.instance, name.c_str()), count, &values[0]);
+    glUniform4fv(glGetUniformLocation((GLuint)shader.instance, name.c_str()), (GLsizei)count, &values[0]);
 }
 
 void triton::XGraphicsBackendOGL::SetShaderUniform(
@@ -295,7 +295,7 @@ void triton::XGraphicsBackendOGL::SetShaderUniform(
     types::u32 value
 )
 {
-    glUniform1ui(glGetUniformLocation(shader.instance, name.c_str()), value);
+    glUniform1ui(glGetUniformLocation((GLuint)shader.instance, name.c_str()), value);
 }
 
 void triton::XGraphicsBackendOGL::SetShaderUniform(
@@ -304,7 +304,7 @@ void triton::XGraphicsBackendOGL::SetShaderUniform(
     types::s32 value
 )
 {
-    glUniform1i(glGetUniformLocation(shader.instance, name.c_str()), value);
+    glUniform1i(glGetUniformLocation((GLuint)shader.instance, name.c_str()), value);
 }
 
 void triton::XGraphicsBackendOGL::BindTextureNamed(
@@ -382,7 +382,7 @@ void triton::XGraphicsBackendOGL::UnbindInputLayout()
 
 void triton::XGraphicsBackendOGL::DestroyInputLayout(const SGPUInputLayoutResource& vertexArray)
 {
-    GLuint instance = vertexArray.instance;
+    GLuint instance = (GLuint)vertexArray.instance;
     glDeleteVertexArrays(1, (GLuint*)&instance);
 }
 
@@ -437,13 +437,13 @@ void triton::XGraphicsBackendOGL::BindBlendState(const SBlendState& blendMode)
             case EBlendFactor::INV_SRC_ALPHA: dstFactor = GL_ONE_MINUS_SRC_ALPHA; break;
         }
 
-        glBlendFunci(i, srcFactor, dstFactor);
+        glBlendFunci((GLuint)i, srcFactor, dstFactor);
     }
 }
 
 void triton::XGraphicsBackendOGL::SetViewport(const SViewport& viewport)
 {
-    glViewport(viewport.rect.GetX(), viewport.rect.GetY(), viewport.rect.GetZ(), viewport.rect.GetW());
+    glViewport((GLint)viewport.rect.GetX(), (GLint)viewport.rect.GetY(), (GLsizei)viewport.rect.GetZ(), (GLsizei)viewport.rect.GetW());
 }
 
 triton::SGPURenderTargetResource triton::XGraphicsBackendOGL::CreateRenderTarget(
@@ -463,7 +463,7 @@ triton::SGPURenderTargetResource triton::XGraphicsBackendOGL::CreateRenderTarget
             GL_FRAMEBUFFER,
             GL_COLOR_ATTACHMENT0 + i,
             GL_TEXTURE_2D,
-            colorAttachments[i].instance,
+            (GLuint)colorAttachments[i].instance,
             0
         );
     }
@@ -471,10 +471,10 @@ triton::SGPURenderTargetResource triton::XGraphicsBackendOGL::CreateRenderTarget
         GL_FRAMEBUFFER,
         GL_DEPTH_STENCIL_ATTACHMENT,
         GL_TEXTURE_2D,
-        depthAttachment.instance,
+        (GLuint)depthAttachment.instance,
         0
     );
-    glDrawBuffers(colorAttachments.size(), &buffs[0]);
+    glDrawBuffers((GLsizei)colorAttachments.size(), &buffs[0]);
     GLenum status = glCheckFramebufferStatus(GL_FRAMEBUFFER);
     glBindFramebuffer(GL_FRAMEBUFFER, 0);
 
@@ -519,7 +519,7 @@ void triton::XGraphicsBackendOGL::ResizeRenderTargetColors(
             0
         );
     }
-    glDrawBuffers(renderTarget.color_attachments.size(), &buffs[0]);
+    glDrawBuffers((GLsizei)renderTarget.color_attachments.size(), &buffs[0]);
     glBindFramebuffer(GL_FRAMEBUFFER, 0);
 }
 
@@ -544,7 +544,7 @@ void triton::XGraphicsBackendOGL::ResizeRenderTargetDepth(
         GL_FRAMEBUFFER,
         GL_DEPTH_STENCIL_ATTACHMENT,
         GL_TEXTURE_2D,
-        renderTarget.depth_attachment.instance,
+        (GLuint)renderTarget.depth_attachment.instance,
         0
     );
     glBindFramebuffer(GL_FRAMEBUFFER, 0);
@@ -575,7 +575,7 @@ void triton::XGraphicsBackendOGL::UpdateRenderTargetBuffers(SGPURenderTargetReso
         (GLuint)renderTarget.depth_attachment.instance,
         0
     );
-    glDrawBuffers(renderTarget.color_attachments.size(), &buffs[0]);
+    glDrawBuffers((GLsizei)renderTarget.color_attachments.size(), &buffs[0]);
     glBindFramebuffer(GL_FRAMEBUFFER, 0);
 }
 
