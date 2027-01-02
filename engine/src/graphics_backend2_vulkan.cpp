@@ -1272,12 +1272,11 @@ triton::SGPURenderPassResource triton::BGraphicsBackend2Vulkan::CreateRenderPass
 	SGPURenderTargetResource& renderTarget,
 	boolean bClearRenderTarget,
 	const cVector4& clearColor,
-	types::f32 clearDepth,
-	const std::vector<ERenderResourceUsage>& srcAttachmentsUsage,
-	const std::vector<ERenderResourceUsage>& dstAttachmentsUsage
+	types::f32 clearDepth
 )
 {
 	const usize colorAttachmentCount = renderTarget.color_attachments.size();
+
 	const boolean hasDepth = renderTarget.depth_attachment.IsValid();
 	const usize depthAttachmentCount = hasDepth == True ? 1 : 0;
 
@@ -1289,6 +1288,7 @@ triton::SGPURenderPassResource triton::BGraphicsBackend2Vulkan::CreateRenderPass
 	VkAttachmentReference depthReference = {};
 
 	VkAttachmentLoadOp loadOp = VK_ATTACHMENT_LOAD_OP_NONE;
+
 	if (bClearRenderTarget == True)
 		loadOp = VK_ATTACHMENT_LOAD_OP_CLEAR;
 	else if (bClearRenderTarget == False)
@@ -1304,12 +1304,8 @@ triton::SGPURenderPassResource triton::BGraphicsBackend2Vulkan::CreateRenderPass
 		attachments[i].storeOp = VK_ATTACHMENT_STORE_OP_STORE;
 		attachments[i].stencilLoadOp = VK_ATTACHMENT_LOAD_OP_DONT_CARE;
 		attachments[i].stencilStoreOp = VK_ATTACHMENT_STORE_OP_DONT_CARE;
-		attachments[i].initialLayout = AttachmentUsageToNativeLayout(
-			srcAttachmentsUsage[i]
-		);
-		attachments[i].finalLayout = AttachmentUsageToNativeLayout(
-			dstAttachmentsUsage[i]
-		);
+		attachments[i].initialLayout = VK_IMAGE_LAYOUT_COLOR_ATTACHMENT_OPTIMAL;
+		attachments[i].finalLayout = VK_IMAGE_LAYOUT_COLOR_ATTACHMENT_OPTIMAL;
 
 		colorReferences[i].attachment = i;
 		colorReferences[i].layout = VK_IMAGE_LAYOUT_COLOR_ATTACHMENT_OPTIMAL;
@@ -1325,176 +1321,17 @@ triton::SGPURenderPassResource triton::BGraphicsBackend2Vulkan::CreateRenderPass
 		attachments[colorAttachmentCount].storeOp = VK_ATTACHMENT_STORE_OP_STORE;
 		attachments[colorAttachmentCount].stencilLoadOp = VK_ATTACHMENT_LOAD_OP_DONT_CARE;
 		attachments[colorAttachmentCount].stencilStoreOp = VK_ATTACHMENT_STORE_OP_DONT_CARE;
-		attachments[colorAttachmentCount].initialLayout = AttachmentUsageToNativeLayout(
-			srcAttachmentsUsage[colorAttachmentCount]
-		);
-		attachments[colorAttachmentCount].finalLayout = AttachmentUsageToNativeLayout(
-			dstAttachmentsUsage[colorAttachmentCount]
-		);
+		attachments[colorAttachmentCount].initialLayout = VK_IMAGE_LAYOUT_DEPTH_STENCIL_ATTACHMENT_OPTIMAL;
+		attachments[colorAttachmentCount].finalLayout = VK_IMAGE_LAYOUT_DEPTH_STENCIL_ATTACHMENT_OPTIMAL;
 
 		depthReference.attachment = colorAttachmentCount;
 		depthReference.layout = VK_IMAGE_LAYOUT_DEPTH_STENCIL_ATTACHMENT_OPTIMAL;
 	}
 
-	VkSubpassDescription subpass = {};
-
-	subpass.pipelineBindPoint = VK_PIPELINE_BIND_POINT_GRAPHICS;
-	subpass.colorAttachmentCount = (uint32_t)colorReferences.size();
-	subpass.pColorAttachments = colorReferences.data();
-
-	if (hasDepth)
-		subpass.pDepthStencilAttachment = &depthReference;
-
-	std::vector<VkSubpassDependency> dependencies;
-
-	for (usize i = 0; i < attachmentCount; ++i)
-	{
-		VkSubpassDependency inDependency = {};
-		VkSubpassDependency outDependency = {};
-
-		inDependency.srcSubpass = VK_SUBPASS_EXTERNAL;
-		inDependency.dstSubpass = 0;
-
-		outDependency.srcSubpass = 0;
-		outDependency.dstSubpass = VK_SUBPASS_EXTERNAL;
-
-		boolean bUseOutDependency = True;
-
-		if (srcAttachmentsUsage[i] == ERenderResourceUsage::Unknown)
-		{
-			if (dstAttachmentsUsage[i] == ERenderResourceUsage::PixelShaderRead)
-			{
-				inDependency.srcStageMask = VK_PIPELINE_STAGE_FRAGMENT_SHADER_BIT;
-				inDependency.srcAccessMask = VK_ACCESS_NONE;
-			}
-			else if (dstAttachmentsUsage[i] == ERenderResourceUsage::Present)
-			{
-				inDependency.srcStageMask = VK_PIPELINE_STAGE_COLOR_ATTACHMENT_OUTPUT_BIT;
-				inDependency.srcAccessMask = VK_ACCESS_COLOR_ATTACHMENT_WRITE_BIT;
-			}
-		}
-		else if (srcAttachmentsUsage[i] == ERenderResourceUsage::ColorAttachment)
-		{
-		}
-		else if (srcAttachmentsUsage[i] == ERenderResourceUsage::DepthAttachment)
-		{
-		}
-		else if (srcAttachmentsUsage[i] == ERenderResourceUsage::VertexShaderRead)
-		{
-		}
-		else if (srcAttachmentsUsage[i] == ERenderResourceUsage::PixelShaderRead)
-		{
-		}
-		else if (srcAttachmentsUsage[i] == ERenderResourceUsage::Present)
-		{
-		}
-
-		if (dstAttachmentsUsage[i] == ERenderResourceUsage::Unknown)
-		{
-		}
-		else if (dstAttachmentsUsage[i] == ERenderResourceUsage::ColorAttachment)
-		{
-		}
-		else if (dstAttachmentsUsage[i] == ERenderResourceUsage::DepthAttachment)
-		{
-			inDependency.dstStageMask =
-				VK_PIPELINE_STAGE_EARLY_FRAGMENT_TESTS_BIT |
-				VK_PIPELINE_STAGE_LATE_FRAGMENT_TESTS_BIT;
-			inDependency.dstAccessMask =
-				VK_ACCESS_DEPTH_STENCIL_ATTACHMENT_WRITE_BIT |
-				VK_ACCESS_DEPTH_STENCIL_ATTACHMENT_READ_BIT;
-
-			outDependency.srcStageMask =
-				VK_PIPELINE_STAGE_EARLY_FRAGMENT_TESTS_BIT |
-				VK_PIPELINE_STAGE_LATE_FRAGMENT_TESTS_BIT;
-			outDependency.srcAccessMask =
-				VK_ACCESS_DEPTH_STENCIL_ATTACHMENT_WRITE_BIT |
-				VK_ACCESS_DEPTH_STENCIL_ATTACHMENT_READ_BIT;
-			outDependency.dstStageMask = VK_PIPELINE_STAGE_FRAGMENT_SHADER_BIT;
-			outDependency.dstAccessMask = VK_ACCESS_SHADER_READ_BIT;
-		}
-		else if (dstAttachmentsUsage[i] == ERenderResourceUsage::VertexShaderRead)
-		{
-		}
-		else if (dstAttachmentsUsage[i] == ERenderResourceUsage::PixelShaderRead)
-		{
-			inDependency.dstStageMask =
-				VK_PIPELINE_STAGE_COLOR_ATTACHMENT_OUTPUT_BIT;
-			inDependency.dstAccessMask =
-				VK_ACCESS_COLOR_ATTACHMENT_WRITE_BIT |
-				VK_ACCESS_COLOR_ATTACHMENT_READ_BIT;
-
-			outDependency.srcStageMask =
-				VK_PIPELINE_STAGE_COLOR_ATTACHMENT_OUTPUT_BIT;
-			outDependency.srcAccessMask =
-				VK_ACCESS_COLOR_ATTACHMENT_WRITE_BIT |
-				VK_ACCESS_COLOR_ATTACHMENT_READ_BIT;
-			outDependency.dstStageMask = VK_PIPELINE_STAGE_FRAGMENT_SHADER_BIT;
-			outDependency.dstAccessMask = VK_ACCESS_SHADER_READ_BIT;
-		}
-		else if (dstAttachmentsUsage[i] == ERenderResourceUsage::Present)
-		{
-			inDependency.dstStageMask = VK_PIPELINE_STAGE_COLOR_ATTACHMENT_OUTPUT_BIT;
-			inDependency.dstAccessMask = VK_ACCESS_COLOR_ATTACHMENT_WRITE_BIT;
-
-			bUseOutDependency = False;
-		}
-
-		dependencies.push_back(inDependency);
-		if (bUseOutDependency == True)
-			dependencies.push_back(outDependency);
-	}
-
-	/*if (dstAttachmentsUsage[0] == ERenderResourceUsage::PixelShaderRead)
-	{
-		dependencies[0].srcSubpass = VK_SUBPASS_EXTERNAL;
-		dependencies[0].dstSubpass = 0;
-		dependencies[0].srcStageMask = VK_PIPELINE_STAGE_FRAGMENT_SHADER_BIT;
-		dependencies[0].srcAccessMask = 0;
-		dependencies[0].dstStageMask =
-			VK_PIPELINE_STAGE_COLOR_ATTACHMENT_OUTPUT_BIT |
-			VK_PIPELINE_STAGE_EARLY_FRAGMENT_TESTS_BIT |
-			VK_PIPELINE_STAGE_LATE_FRAGMENT_TESTS_BIT;
-		dependencies[0].dstAccessMask =
-			VK_ACCESS_COLOR_ATTACHMENT_WRITE_BIT |
-			VK_ACCESS_COLOR_ATTACHMENT_READ_BIT |
-			VK_ACCESS_DEPTH_STENCIL_ATTACHMENT_WRITE_BIT |
-			VK_ACCESS_DEPTH_STENCIL_ATTACHMENT_READ_BIT;
-		dependencies[0].dependencyFlags = VK_DEPENDENCY_BY_REGION_BIT;
-
-		dependencies[1].srcSubpass = 0;
-		dependencies[1].dstSubpass = VK_SUBPASS_EXTERNAL;
-		dependencies[1].srcStageMask =
-			VK_PIPELINE_STAGE_COLOR_ATTACHMENT_OUTPUT_BIT |
-			VK_PIPELINE_STAGE_EARLY_FRAGMENT_TESTS_BIT |
-			VK_PIPELINE_STAGE_LATE_FRAGMENT_TESTS_BIT;
-		dependencies[1].srcAccessMask =
-			VK_ACCESS_COLOR_ATTACHMENT_WRITE_BIT |
-			VK_ACCESS_COLOR_ATTACHMENT_READ_BIT |
-			VK_ACCESS_DEPTH_STENCIL_ATTACHMENT_WRITE_BIT |
-			VK_ACCESS_DEPTH_STENCIL_ATTACHMENT_READ_BIT;
-		dependencies[1].dstStageMask = VK_PIPELINE_STAGE_FRAGMENT_SHADER_BIT;
-		dependencies[1].dstAccessMask = VK_ACCESS_MEMORY_READ_BIT;
-		dependencies[1].dependencyFlags = VK_DEPENDENCY_BY_REGION_BIT;
-	}
-	else if (dstAttachmentsUsage[0] == ERenderResourceUsage::Present)
-	{
-		dependencies[0].srcSubpass = VK_SUBPASS_EXTERNAL;
-		dependencies[0].dstSubpass = 0;
-		dependencies[0].srcStageMask = VK_PIPELINE_STAGE_COLOR_ATTACHMENT_OUTPUT_BIT;
-		dependencies[0].srcAccessMask = VK_ACCESS_NONE;
-		dependencies[0].dstStageMask = VK_PIPELINE_STAGE_COLOR_ATTACHMENT_OUTPUT_BIT;
-		dependencies[0].dstAccessMask = VK_ACCESS_COLOR_ATTACHMENT_WRITE_BIT;
-	}*/
-
 	VkRenderPassCreateInfo createInfo = {};
 	createInfo.sType = VK_STRUCTURE_TYPE_RENDER_PASS_CREATE_INFO;
 	createInfo.attachmentCount = attachments.size();
 	createInfo.pAttachments = attachments.data();
-	createInfo.subpassCount = 1;
-	createInfo.pSubpasses = &subpass;
-	createInfo.dependencyCount = dependencies.size();
-	createInfo.pDependencies = dependencies.data();
 
 	VkRenderPass renderPass = VK_NULL_HANDLE;
 
@@ -1509,6 +1346,7 @@ triton::SGPURenderPassResource triton::BGraphicsBackend2Vulkan::CreateRenderPass
 		Print("[Vulkan]: Error: failed to create render pass");
 
 	std::vector<VkImageView> framebufferAttachments(colorAttachmentCount + depthAttachmentCount);
+
 	for (usize i = 0; i < colorAttachmentCount; i++)
 		framebufferAttachments[i] = (VkImageView)renderTarget.color_attachments[i].view;
 	
@@ -3530,9 +3368,7 @@ void triton::BGraphicsBackend2Vulkan::CreateSwapchainRenderPasses()
 				renderTarget,
 				True,
 				cVector4(1.0f),
-				1.0f,
-				{ ERenderResourceUsage::Unknown },
-				{ ERenderResourceUsage::Present }
+				1.0f
 			)
 		);
 }
