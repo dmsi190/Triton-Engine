@@ -15,7 +15,7 @@ triton::XRenderPassProcessing::XRenderPassProcessing(
     XRenderTarget* renderTarget,
     XShader* shader
 ) :
-    IRenderPass(mem_alloc, context, ERenderPassDispatch::Processing, shader),
+    IRenderPass(mem_alloc, context, ERenderPassType::Processing, shader),
     _inputBuffers(inputBuffers),
     _inputTextures(inputTextures),
     _viewport(viewport),

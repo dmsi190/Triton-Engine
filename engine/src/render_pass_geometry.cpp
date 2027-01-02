@@ -28,7 +28,7 @@ triton::XRenderPassGeometry::XRenderPassGeometry(
     ERenderPrimitiveTopology primitiveTopology,
     const SViewport& viewport
 ) :
-    IRenderPass(mem_alloc, context, ERenderPassDispatch::Geometry, shader),
+    IRenderPass(mem_alloc, context, ERenderPassType::Geometry, shader),
     _bClearRenderTarget(bClearRenderTarget),
     _renderTarget(render_target),
     _primitiveTopology(primitiveTopology),

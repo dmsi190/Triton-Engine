@@ -1,10 +1,10 @@
-// render_pass_dispatch_enum.hpp
+// render_pass_type_enum.hpp
 
 #pragma once
 
 namespace triton
 {
-    enum class ERenderPassDispatch
+    enum class ERenderPassType
     {
         None,
         Clear,

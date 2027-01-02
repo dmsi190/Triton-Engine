@@ -3,7 +3,7 @@
 #pragma once
 
 #include "object.hpp"
-#include "render_pass_dispatch_enum.hpp"
+#include "render_pass_type_enum.hpp"
 #include "types.hpp"
 
 namespace triton
@@ -16,16 +16,16 @@ namespace triton
         TRITON_OBJECT(IRenderPass)
 
     protected:
-        ERenderPassDispatch     _dispatch;
+        ERenderPassType         _type;
         XShader*                _shader;
         
     public:
         explicit IRenderPass(
             const SMemAlloc& mem_alloc,
             cContext* context,
-            ERenderPassDispatch dispatch,
+            ERenderPassType type,
             XShader* shader
-        ) : iObject(mem_alloc, context), _dispatch(dispatch), _shader(shader) {}
+        ) : iObject(mem_alloc, context), _type(type), _shader(shader) {}
 
         ~IRenderPass() override = default;
 
